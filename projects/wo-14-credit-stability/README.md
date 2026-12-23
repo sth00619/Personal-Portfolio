@@ -159,5 +159,9 @@ docker compose run --rm test
 
 ## English Technical Summary
 
-This project measures the discrimination and input stability effects of joining Home Credit application, bureau, and previous-application histories. Customer-level aggregates add 112 features to the 120-feature application baseline. On the same deterministic ID-ordered proxy holdout, ROC-AUC increases from 0.7604 to 0.7784 and PR-AUC from 0.2415 to 0.2659. Mean feature PSI increases by only 0.000085, while every feature remains below 0.25; the expected material stability tradeoff is therefore not supported. Removing six aggregate features with at least 50% reference-cohort missingness raises ROC-AUC to 0.7792. Because no application timestamp is available, the split is explicitly a distribution-stress proxy rather than temporal validation or evidence of production drift.
+This project measures the discrimination and input stability effects of joining Home Credit application, bureau, and previous-application histories. Customer-level aggregates add 112 features to the 120-feature application baseline.
+
+On the same deterministic ID-ordered proxy holdout, ROC-AUC increases from 0.7604 to 0.7784 and PR-AUC from 0.2415 to 0.2659. Mean feature PSI increases by only 0.000085, while every feature remains below 0.25; the expected material stability tradeoff is therefore not supported.
+
+Removing six aggregate features with at least 50% reference-cohort missingness raises ROC-AUC to 0.7792. Because no application timestamp is available, the split is explicitly a distribution-stress proxy rather than temporal validation or evidence of production drift.
 

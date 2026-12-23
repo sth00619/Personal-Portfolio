@@ -135,4 +135,8 @@ Avazu 독립 검증은 대회 페이지에서 받은 `train.gz`를 `data/avazu_t
 
 ## English Technical Summary
 
-This project evaluates click probability calibration on four dated shards of Criteo Click Logs. A LightGBM baseline is trained on 80,000 earlier impressions, while Platt scaling and isotonic regression are fitted on a separate 40,000-impression calibration partition. On an untouched 40,000-impression test partition, Platt scaling preserves AUC at 0.668754 and reduces ECE from 0.009388 to 0.002513. A hypothetical bid-value aggregate error proxy falls from 203,907.98 to 69,429.77 KRW under an assumed 1,000 KRW click value. An independent Avazu evaluation on 201,137 later observations finds that Platt retains AUC while isotonic achieves the lowest ECE and log loss with a small AUC decrease. Both datasets are subsampled logs; the results are dataset-specific and do not measure observed auction costs or production CTR.
+This project evaluates click probability calibration on four dated shards of Criteo Click Logs. A LightGBM baseline is trained on 80,000 earlier impressions, while Platt scaling and isotonic regression are fitted on a separate 40,000-impression calibration partition.
+
+On an untouched 40,000-impression test partition, Platt scaling preserves AUC at 0.668754 and reduces ECE from 0.009388 to 0.002513. A hypothetical bid-value aggregate error proxy falls from 203,907.98 to 69,429.77 KRW under an assumed 1,000 KRW click value.
+
+An independent Avazu evaluation on 201,137 later observations finds that Platt retains AUC while isotonic achieves the lowest ECE and log loss with a small AUC decrease. Both datasets are subsampled logs; the results are dataset-specific and do not measure observed auction costs or production CTR.

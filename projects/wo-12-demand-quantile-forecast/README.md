@@ -4,7 +4,9 @@
 
 ## 문제 정의
 
-재고 운영에는 평균 수요 한 값뿐 아니라 과소 예측과 과대 예측 위험을 구분하는 범위가 필요하다. 이 프로젝트는 M5 판매량의 `CA_1 × FOODS` 1,437개 품목을 대상으로 점추정(point forecast)과 분위수 예측(quantile forecasting)을 같은 피처와 워크포워드 검증(walk-forward validation)에서 비교한다. `q0.1`과 `q0.9`로 만든 명목 80% 예측구간(prediction interval)이 실제 판매를 얼마나 포함하는지 분자와 분모까지 측정한다.
+재고 운영에는 평균 수요 한 값뿐 아니라 과소 예측과 과대 예측 위험을 구분하는 범위가 필요하다. 이 프로젝트는 M5 판매량의 `CA_1 × FOODS` 1,437개 품목을 대상으로 점추정(point forecast)과 분위수 예측(quantile forecasting)을 같은 피처와 워크포워드 검증(walk-forward validation)에서 비교한다.
+
+`q0.1`과 `q0.9`로 만든 명목 80% 예측구간(prediction interval)이 실제 판매를 얼마나 포함하는지 분자와 분모까지 측정한다.
 
 ## 가설
 
@@ -120,4 +122,6 @@ python -m venv .venv
 
 ## English Technical Summary
 
-This project compares a squared-error LightGBM point baseline with three LightGBM quantile models on 1,437 `CA_1 × FOODS` M5 item series. Leakage-safe direct features use only sales known before each 28-step forecast origin, and three walk-forward folds produce 120,708 item-level observations. The `q0.1–q0.9` interval covered 86.82% of item outcomes, while mean pinball loss fell from 0.7314 to 0.4522. Intermittent items reached 88.43% coverage, regular items reached 85.24%, and the direct aggregate model reached only 58.33%. The failed aggregate-stability hypothesis is retained as evidence for calibration and hierarchical reconciliation work.
+This project compares a squared-error LightGBM point baseline with three LightGBM quantile models on 1,437 `CA_1 × FOODS` M5 item series. Leakage-safe direct features use only sales known before each 28-step forecast origin, and three walk-forward folds produce 120,708 item-level observations.
+
+The `q0.1–q0.9` interval covered 86.82% of item outcomes, while mean pinball loss fell from 0.7314 to 0.4522. Intermittent items reached 88.43% coverage, regular items reached 85.24%, and the direct aggregate model reached only 58.33%. The failed aggregate-stability hypothesis is retained as evidence for calibration and hierarchical reconciliation work.

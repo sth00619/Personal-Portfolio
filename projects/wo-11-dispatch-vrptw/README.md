@@ -14,7 +14,7 @@
 
 ## 접근 — 시도 순서
 
-1. **최근접 VRPTW 기준선:** 현재 위치에서 용량·시간창을 지키는 가장 가까운 고객을 이어 붙였다. 세 인스턴스 모두 실행 가능했지만 공개 기준보다 차량을 4~10대 더 사용했고 거리는 91.18~147.25% 길었다.
+1. **최근접 VRPTW 기준선:** 현재 위치에서 용량·시간창을 지키는 가장 가까운 고객을 이어 붙였다. 세 인스턴스 모두 실행 가능했지만 공개 기준보다 차량을 4\~10대 더 사용했고 거리는 91.18\~147.25% 길었다.
 2. **차량 수 고정 OR-Tools 탐색:** Solomon의 계층 목적과 맞추기 위해 공개 기준 차량 수를 고정하고 Guided Local Search를 제한 시간 동안 실행했다. 최초 후보 `C103`은 실행 가능한 초기해를 만들지 못해, 같은 공식 C1 계열에서 실행 가능해와 비영 gap을 함께 확인할 수 있는 `C101`, `C104`, `C107`로 검증 집합을 바꿨다. 거리 gap은 0.00%, 9.02%, 3.06%였다.
 3. **실시간 정책:** SimPy에서 FCFS와 최근접 라이더를 1분 주기로 비교했다. 최근접은 FCFS 대비 평균 배달시간을 62.41분에서 31.66분으로 낮추고 미배차율을 34.99%에서 8.61%로 낮췄다.
 4. **배치 정책:** 5분마다 두 주문 묶음 또는 CP-SAT 최소비용 매칭을 실행했다. MIP 배치는 최근접보다 총 이동거리가 7.92% 짧고 평균 배달시간도 유사했지만 미배차율은 0.74%p 높았다. 묶음 정책은 완료 주문의 81.48%를 묶어 미배차율을 7.98%로 낮췄지만 평균 배달시간은 40.44분으로 증가했다.
@@ -129,4 +129,8 @@ Taxi Zone 대표점 거리는 실제 도로거리가 아니며, 동적 가격 �
 
 ## English Technical Summary
 
-I implemented a constrained VRPTW benchmark and a dynamic dispatch simulator. On three 100-customer Solomon instances, a fixed-fleet OR-Tools guided local search produced distance gaps of 0.00%, 9.02%, and 3.06% against SINTEF reference values, while a feasible nearest-neighbor baseline used four to ten extra vehicles. In 12-replication SimPy experiments driven by NYC TLC temporal and OD distributions, real-time nearest dispatch reduced mean delivery time from 62.41 to 31.66 minutes versus FCFS. Five-minute exact batch matching reduced centroid distance to 778.80 from 845.81 for real-time nearest dispatch, with a 0.74 percentage-point increase in unassigned orders. The pricing scenario explicitly combines assumed demand elasticity and reserve-rider supply response; it is a sensitivity experiment rather than a causal estimate.
+I implemented a constrained VRPTW benchmark and a dynamic dispatch simulator. On three 100-customer Solomon instances, a fixed-fleet OR-Tools guided local search produced distance gaps of 0.00%, 9.02%, and 3.06% against SINTEF reference values, while a feasible nearest-neighbor baseline used four to ten extra vehicles.
+
+In 12-replication SimPy experiments driven by NYC TLC temporal and OD distributions, real-time nearest dispatch reduced mean delivery time from 62.41 to 31.66 minutes versus FCFS. Five-minute exact batch matching reduced centroid distance to 778.80 from 845.81 for real-time nearest dispatch, with a 0.74 percentage-point increase in unassigned orders.
+
+The pricing scenario explicitly combines assumed demand elasticity and reserve-rider supply response; it is a sensitivity experiment rather than a causal estimate.

@@ -3,7 +3,9 @@
 
 ## 문제 정의
 
-키워드 검색은 정확한 용어와 숫자에 강하지만 의미가 비슷한 표현을 놓치고, 밀집 검색(dense retrieval)은 의미 유사성을 찾지만 희귀어와 정확 일치에 약하다. 이 프로젝트는 같은 문서 청크 위에 BM25와 FAISS HNSW 밀집 인덱스를 만들고, RRF와 교차 인코더 재순위화(cross-encoder reranking)를 단계적으로 적용해 검색 성능 변화를 측정한다. 검색된 근거로 로컬 NLI(자연어 추론, Natural Language Inference) 답변을 만들고 모든 답변에 `[문서ID#청크ID]` 인용을 붙여 검색 품질과 생성 품질을 별도로 평가한다.
+키워드 검색은 정확한 용어와 숫자에 강하지만 의미가 비슷한 표현을 놓치고, 밀집 검색(dense retrieval)은 의미 유사성을 찾지만 희귀어와 정확 일치에 약하다. 이 프로젝트는 같은 문서 청크 위에 BM25와 FAISS HNSW 밀집 인덱스를 만들고, RRF와 교차 인코더 재순위화(cross-encoder reranking)를 단계적으로 적용해 검색 성능 변화를 측정한다.
+
+검색된 근거로 로컬 NLI(자연어 추론, Natural Language Inference) 답변을 만들고 모든 답변에 `[문서ID#청크ID]` 인용을 붙여 검색 품질과 생성 품질을 별도로 평가한다.
 
 ## 가설
 
@@ -110,7 +112,9 @@ docker compose run --rm hybrid-rag
 
 ## 측정 경계
 
-30개 생성 질문은 SciFact 주장에 유형 라벨을 수작업으로 붙인 고정 평가셋이다. `calculation`은 자유 형식 산술이 아니라 숫자·비율·기간을 포함한 주장 검증이다. 생성기는 top-1 문서만 사용하므로 정답이 상위 10개 안에 있어도 1위가 아니면 인용 기회가 없다. 충실도는 자동 지표이며 사람 평가를 대체하지 않는다. HNSW·로컬 모델 설정은 CPU 재현성 기준이며 지연시간·동시 처리량은 별도 벤치마크 대상이다. 논문 표·그림은 텍스트 초록에 포함되지 않아 멀티모달 질의는 다루지 않는다.
+30개 생성 질문은 SciFact 주장에 유형 라벨을 수작업으로 붙인 고정 평가셋이다. `calculation`은 자유 형식 산술이 아니라 숫자·비율·기간을 포함한 주장 검증이다. 생성기는 top-1 문서만 사용하므로 정답이 상위 10개 안에 있어도 1위가 아니면 인용 기회가 없다.
+
+충실도는 자동 지표이며 사람 평가를 대체하지 않는다. HNSW·로컬 모델 설정은 CPU 재현성 기준이며 지연시간·동시 처리량은 별도 벤치마크 대상이다. 논문 표·그림은 텍스트 초록에 포함되지 않아 멀티모달 질의는 다루지 않는다.
 
 **다음 단계**: 상위 문서별 NLI 점수와 검색 점수를 함께 보정하는 컨텍스트 선택(context selection), 과학·의생명 도메인 특화 재순위화기 재평가.
 
@@ -136,6 +140,10 @@ docker compose run --rm hybrid-rag
 
 ## English Technical Summary
 
-Built a fully local hybrid RAG evaluation pipeline on the BEIR SciFact test set. The system chunks 5,183 documents into 18,142 overlapping 128-token passages, retrieves with BM25 and MiniLM embeddings over a FAISS HNSW index, fuses rankings with Reciprocal Rank Fusion, and reranks the top 20 candidates with an MS MARCO cross-encoder. Hybrid RRF achieved the best retrieval result: 0.8244 Recall@10 and 0.6905 nDCG@10. Hybrid plus reranking still exceeded BM25 by 5.21 and 5.82 percentage points respectively, but underperformed RRF alone on both metrics, indicating domain mismatch in the reranker.
+Built a fully local hybrid RAG evaluation pipeline on the BEIR SciFact test set. The system chunks 5,183 documents into 18,142 overlapping 128-token passages, retrieves with BM25 and MiniLM embeddings over a FAISS HNSW index, fuses rankings with Reciprocal Rank Fusion, and reranks the top 20 candidates with an MS MARCO cross-encoder.
 
-For 30 balanced claim-verification questions, a local NLI model generated extractive SUPPORT/CONTRADICT answers with explicit document-chunk citations. Citation coverage and extractive grounding were 1.0, citation correctness was 0.8333, and the defined composite faithfulness score was 0.5667. Retrieval and generation failures are reported separately, making it possible to distinguish missing evidence from incorrect evidence selection or verdict generation.
+Hybrid RRF achieved the best retrieval result: 0.8244 Recall@10 and 0.6905 nDCG@10. Hybrid plus reranking still exceeded BM25 by 5.21 and 5.82 percentage points respectively, but underperformed RRF alone on both metrics, indicating domain mismatch in the reranker.
+
+For 30 balanced claim-verification questions, a local NLI model generated extractive SUPPORT/CONTRADICT answers with explicit document-chunk citations. Citation coverage and extractive grounding were 1.0, citation correctness was 0.8333, and the defined composite faithfulness score was 0.5667.
+
+Retrieval and generation failures are reported separately, making it possible to distinguish missing evidence from incorrect evidence selection or verdict generation.

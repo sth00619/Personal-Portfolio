@@ -49,7 +49,7 @@ Python 3.11 환경에서 `make install`로 가상환경을 준비하고 `./data/
 | 상폐 종목의 포트폴리오 편입 | 편입 횟수·종목 수 확인 | 59회 월말 신호 중 38회에 편입, 총 103 종목-월, 서로 다른 종목 24개 |
 | 월간 상폐 포함, 거래비용 민감도 | 0·10·25·50bp 비교 | 누적 −5.4% / −8.5% / −13.0% / −20.0% |
 | 분기 리밸런싱, 비용 10bp | 월간 리밸런싱과 비교 | 누적 7.8%, CAGR 1.6%, 샤프 0.203, MDD −38.8% |
-| Sharpe 3 이상 발생 여부 | 발생 시 원인 분해 | 발생하지 않음. 모든 주요 비교에서 0.004~0.509 범위 |
+| Sharpe 3 이상 발생 여부 | 발생 시 원인 분해 | 발생하지 않음. 모든 주요 비교에서 0.004\~0.509 범위 |
 
 **측정 방식**: FinanceDataReader 가격 패널에 적용한 단일 팩터 백테스트. 수수료·슬리피지는 실제 체결 비용이 아닌 거래대금 대비 가정값이다. 현재 종목은 균등 표본, 상장폐지 종목은 사유 필터 내 전체 종목이다. CAGR·샤프 비율은 252거래일 기준으로 연환산하며 무위험수익률은 0으로 둔다.
 
@@ -98,4 +98,8 @@ Python 3.11 환경에서 `make install`로 가상환경을 준비하고 `./data/
 
 ## English Technical Summary
 
-This experiment measures how a Korean equity momentum backtest changes when 139 eligible delisted stocks are added to a 60-stock sample drawn from current KOSPI and KOSDAQ listings. The strategy ranks securities by trailing 252-session returns, holds the top ten at equal weights, and lets weights drift between monthly or quarterly rebalances. At 10 bps per traded notional, the current-list sample returned 64.9% cumulatively, while the expanded sample returned −8.5%; their Sharpe ratios were 0.488 and 0.093. The comparison is a sensitivity result for a frozen, asymmetric sample, not a point-in-time market estimate. Corporate actions, delisting recovery proceeds, and merger consideration remain outside the model.
+This experiment measures how a Korean equity momentum backtest changes when 139 eligible delisted stocks are added to a 60-stock sample drawn from current KOSPI and KOSDAQ listings.
+
+The strategy ranks securities by trailing 252-session returns, holds the top ten at equal weights, and lets weights drift between monthly or quarterly rebalances.
+
+At 10 bps per traded notional, the current-list sample returned 64.9% cumulatively, while the expanded sample returned −8.5%; their Sharpe ratios were 0.488 and 0.093. The comparison is a sensitivity result for a frozen, asymmetric sample, not a point-in-time market estimate. Corporate actions, delisting recovery proceeds, and merger consideration remain outside the model.

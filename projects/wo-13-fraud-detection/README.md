@@ -4,7 +4,9 @@
 
 ## 문제 정의
 
-사기 거래 비율이 3.5%인 데이터에서는 정확도와 ROC-AUC만으로 운영 품질을 판단하기 어렵다. 이 프로젝트는 거래 시간 순서를 지킨 홀드아웃에서 정밀도-재현율 곡선 아래 면적(PR-AUC, Precision-Recall Area Under the Curve)을 주 지표로 사용하고, 오탐(false positive)과 미탐(false negative)의 비용 비대칭을 임계값(threshold)에 반영한다. 무작위 분할의 과대평가, 높은 결측률 피처의 실제 기여, 모델 점수 지연시간(latency)을 같은 실험에서 검증한다.
+사기 거래 비율이 3.5%인 데이터에서는 정확도와 ROC-AUC만으로 운영 품질을 판단하기 어렵다. 이 프로젝트는 거래 시간 순서를 지킨 홀드아웃에서 정밀도-재현율 곡선 아래 면적(PR-AUC, Precision-Recall Area Under the Curve)을 주 지표로 사용하고, 오탐(false positive)과 미탐(false negative)의 비용 비대칭을 임계값(threshold)에 반영한다.
+
+무작위 분할의 과대평가, 높은 결측률 피처의 실제 기여, 모델 점수 지연시간(latency)을 같은 실험에서 검증한다.
 
 ## 가설
 
@@ -156,4 +158,8 @@ python -m venv .venv
 
 ## English Technical Summary
 
-This project evaluates LightGBM fraud detection on all 590,540 IEEE-CIS transactions while preserving deployment-time ordering. A stratified random holdout produced 0.7907 PR-AUC, whereas the chronological holdout reached 0.5615, a 22.92 percentage-point gap. Removing 12 features with more than 90% training-window missingness reduced temporal PR-AUC by 0.165 percentage points. With an explicit false-positive cost of 1 and false-negative cost of 10, a threshold of 0.09 selected on an inner chronological validation window reduced untouched holdout cost by 26.07% versus 0.5. Encoded single-row model scoring measured 0.0545 ms at p95; feature retrieval and network latency remain the next measurement boundary.
+This project evaluates LightGBM fraud detection on all 590,540 IEEE-CIS transactions while preserving deployment-time ordering. A stratified random holdout produced 0.7907 PR-AUC, whereas the chronological holdout reached 0.5615, a 22.92 percentage-point gap.
+
+Removing 12 features with more than 90% training-window missingness reduced temporal PR-AUC by 0.165 percentage points. With an explicit false-positive cost of 1 and false-negative cost of 10, a threshold of 0.09 selected on an inner chronological validation window reduced untouched holdout cost by 26.07% versus 0.5.
+
+Encoded single-row model scoring measured 0.0545 ms at p95; feature retrieval and network latency remain the next measurement boundary.

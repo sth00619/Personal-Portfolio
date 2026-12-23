@@ -47,7 +47,9 @@ WO-20은 같은 모델에서 프롬프트 버전을 비교했고, WO-25는 같�
 
 ## 결과 (Ship Gate 표)
 
-모든 GSM8K 비교는 고정된 Qwen2.5-1.5B-Instruct 4-bit 베이스와 그리디 디코딩(greedy decoding, max 256 new tokens)으로 공식 test 전체를 평가했습니다. LoRA 경로에만 최종 adapter를 적용했습니다. 정확도는 정답 수 ÷ 전체 수 × 100이며, 사례와 근거 해석은 [`results/interpretation.md`](results/interpretation.md), 문항별 생성 근거는 로컬 재현 산출물 `artifacts/generations/`에 있습니다.
+모든 GSM8K 비교는 고정된 Qwen2.5-1.5B-Instruct 4-bit 베이스와 그리디 디코딩(greedy decoding, max 256 new tokens)으로 공식 test 전체를 평가했습니다. LoRA 경로에만 최종 adapter를 적용했습니다.
+
+정확도는 정답 수 ÷ 전체 수 × 100이며, 사례와 근거 해석은 [`results/interpretation.md`](results/interpretation.md), 문항별 생성 근거는 로컬 재현 산출물 `artifacts/generations/`에 있습니다.
 
 | 지표 | 목표 | 실제 |
 |---|---:|---:|
@@ -62,7 +64,9 @@ WO-20은 같은 모델에서 프롬프트 버전을 비교했고, WO-25는 같�
 
 정확도는 `정답 수 / 전체 문항 수 × 100`으로 계산합니다. MMLU 변화는 퍼센트 포인트(%p)로 표시합니다.
 
-GSM8K 결과에서 few-shot은 zero-shot보다 31문항 높았고, RAG는 14문항 높았습니다. 선택된 LoRA adapter는 zero-shot보다 82문항 낮았습니다. MMLU 표본의 -2.00%p 변화는 100문항에 한정된 관측치입니다. 사례별 생성 출력과 해석 근거는 [`results/interpretation.md`](results/interpretation.md)와 [`results/gsm8k_analysis.json`](results/gsm8k_analysis.json)을 참조하세요. exact match는 숫자만 확인하므로 풀이가 틀려도 최종 숫자가 맞으면 정답으로 계산될 수 있습니다.
+GSM8K 결과에서 few-shot은 zero-shot보다 31문항 높았고, RAG는 14문항 높았습니다. 선택된 LoRA adapter는 zero-shot보다 82문항 낮았습니다. MMLU 표본의 -2.00%p 변화는 100문항에 한정된 관측치입니다.
+
+사례별 생성 출력과 해석 근거는 [`results/interpretation.md`](results/interpretation.md)와 [`results/gsm8k_analysis.json`](results/gsm8k_analysis.json)을 참조하세요. exact match는 숫자만 확인하므로 풀이가 틀려도 최종 숫자가 맞으면 정답으로 계산될 수 있습니다.
 
 ## 시행착오와 의사결정
 
@@ -107,4 +111,8 @@ GSM8K 결과에서 few-shot은 zero-shot보다 31문항 높았고, RAG는 14문�
 
 ## English Technical Summary
 
-WO-25 compares zero-shot prompting, few-shot prompting, BM25-based retrieval-augmented generation, and LoRA adaptation on one pinned Qwen2.5-1.5B-Instruct base. It uses the official GSM8K test set (1,319 items) for final exact-match evaluation, a train-only validation split for configuration selection, and a balanced 100-item MMLU sample to measure general-knowledge change. On the full GSM8K test set, few-shot scored 733/1,319 (55.57%), BM25 RAG 716/1,319 (54.28%), zero-shot 702/1,319 (53.22%), and LoRA 620/1,319 (47.01%). On a balanced 100-item MMLU sample, accuracy changed from 52/100 to 50/100 (-2.00 percentage points). These results are limited to one small model, one seed, and the sampled MMLU subjects.
+WO-25 compares zero-shot prompting, few-shot prompting, BM25-based retrieval-augmented generation, and LoRA adaptation on one pinned Qwen2.5-1.5B-Instruct base.
+
+It uses the official GSM8K test set (1,319 items) for final exact-match evaluation, a train-only validation split for configuration selection, and a balanced 100-item MMLU sample to measure general-knowledge change.
+
+On the full GSM8K test set, few-shot scored 733/1,319 (55.57%), BM25 RAG 716/1,319 (54.28%), zero-shot 702/1,319 (53.22%), and LoRA 620/1,319 (47.01%). On a balanced 100-item MMLU sample, accuracy changed from 52/100 to 50/100 (-2.00 percentage points). These results are limited to one small model, one seed, and the sampled MMLU subjects.

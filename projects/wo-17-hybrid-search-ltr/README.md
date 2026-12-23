@@ -8,7 +8,9 @@
 
 ## 가설
 
-BM25(Best Matching 25)의 어휘 일치와 밀집 검색(Dense Retrieval)의 의미 유사도 순위를 Reciprocal Rank Fusion(RRF)으로 합치면 단일 신호보다 균형 잡힌 기준선을 얻을 수 있습니다. LightGBM LambdaMART는 이 점수에 브랜드 일치와 제목 겹침을 학습해 기준선보다 정규화 할인 누적 이득(Normalized Discounted Cumulative Gain, NDCG)@10을 높일 수 있습니다. Exact만 관련으로 보는 이진 평가와 ESCI 등급을 반영하는 graded 평가의 결론은 다를 수 있습니다.
+BM25(Best Matching 25)의 어휘 일치와 밀집 검색(Dense Retrieval)의 의미 유사도 순위를 Reciprocal Rank Fusion(RRF)으로 합치면 단일 신호보다 균형 잡힌 기준선을 얻을 수 있습니다.
+
+LightGBM LambdaMART는 이 점수에 브랜드 일치와 제목 겹침을 학습해 기준선보다 정규화 할인 누적 이득(Normalized Discounted Cumulative Gain, NDCG)@10을 높일 수 있습니다. Exact만 관련으로 보는 이진 평가와 ESCI 등급을 반영하는 graded 평가의 결론은 다를 수 있습니다.
 
 ## 접근 — 시도 순서
 
@@ -22,7 +24,11 @@ BM25(Best Matching 25)의 어휘 일치와 밀집 검색(Dense Retrieval)의 의
 
 [Amazon Science ESCI 저장소](https://github.com/amazon-science/esci-data)는 Task 1용 축소 버전에서 48,300개 query와 1,118,011개 query-product 판정을 제공합니다. 공식 표에서 US test는 8,956개 query와 181,701개 판정, train은 20,888개 query와 419,653개 판정입니다. 구현은 공식 US Task 1 small_version의 query 단위 split을 사용합니다.
 
-예제 Parquet은 약 51 MB이고 상품 테이블은 약 1.1 GB입니다. 고정 revision 원본에서 US Task 1 small_version은 601,354 pair, 29,844 query이며 전체 split의 최대 후보 수는 188개(train), test split은 95개입니다. 공식 설명은 후보를 최대 40개로 소개하지만 실제 고정 파일의 train query `airpods`에는 188개, test query에는 최대 95개의 판정 행이 있어 라벨 행을 임의로 잘라내지 않고 모두 유지합니다. 수치와 후보 상한 차이는 [데이터 검증 기록](docs/data_validation.md)에 남겼습니다. 원본 파일은 저장소에 올리지 않으며 [고정 revision과 SHA-256 검증 다운로드 스크립트](data/README.md)를 제공합니다. Amazon Science 저장소와 [all-MiniLM-L6-v2 model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)는 Apache License 2.0을 표시합니다. 데이터셋 논문은 [Shopping Queries Dataset 논문](https://arxiv.org/abs/2206.06588)을 인용합니다.
+예제 Parquet은 약 51 MB이고 상품 테이블은 약 1.1 GB입니다. 고정 revision 원본에서 US Task 1 small_version은 601,354 pair, 29,844 query이며 전체 split의 최대 후보 수는 188개(train), test split은 95개입니다.
+
+공식 설명은 후보를 최대 40개로 소개하지만 실제 고정 파일의 train query `airpods`에는 188개, test query에는 최대 95개의 판정 행이 있어 라벨 행을 임의로 잘라내지 않고 모두 유지합니다. 수치와 후보 상한 차이는 [데이터 검증 기록](docs/data_validation.md)에 남겼습니다.
+
+원본 파일은 저장소에 올리지 않으며 [고정 revision과 SHA-256 검증 다운로드 스크립트](data/README.md)를 제공합니다. Amazon Science 저장소와 [all-MiniLM-L6-v2 model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)는 Apache License 2.0을 표시합니다. 데이터셋 논문은 [Shopping Queries Dataset 논문](https://arxiv.org/abs/2206.06588)을 인용합니다.
 
 ## 파이프라인
 
@@ -55,9 +61,13 @@ docker compose run --build --rm evaluate
 | 후보 상한 검증 | train/test 원본 | 최대 train 188, test 95; judged 후보 전부 사용 |
 | LambdaMART 피처 중요도 | gain 상위 5개 | RRF 42.09%, dense rank 13.54%, dense cosine 12.02%, title overlap 11.09%, BM25 score 6.84% |
 
-**측정 방식**: Sentence Transformers `all-MiniLM-L6-v2` 상품/검색어 임베딩을 Apple MPS에서 계산하고, 쿼리별 BM25와 RRF, train query에서 학습한 LightGBM LambdaMART를 공식 test 8,956개 query에 평가했습니다. MRR은 binary에서 첫 E, graded에서 첫 non-I의 상위 10 역순위입니다. 전체 지표·split·해시·모델 설정은 [결과 JSON](results/metrics.json), 상위 피처 표는 [CSV](results/feature_importance.csv)에 있습니다. Feature gain은 트리 분할의 상대적 기여 지표이지 인과 효과가 아닙니다.
+**측정 방식**: Sentence Transformers `all-MiniLM-L6-v2` 상품/검색어 임베딩을 Apple MPS에서 계산하고, 쿼리별 BM25와 RRF, train query에서 학습한 LightGBM LambdaMART를 공식 test 8,956개 query에 평가했습니다.
 
-Binary와 graded 모두 NDCG@10·MRR@10이 개선되어 모델 선택 결론은 같습니다. 개선 폭은 binary에서 NDCG +0.0155, MRR +0.0150이고 graded에서 각각 +0.0109, +0.0028입니다. 따라서 binary 평가는 개선 여부를 놓치지는 않았지만, S/C 등급 차이를 반영한 성능 크기와 순위 품질은 graded NDCG로 함께 설명해야 합니다. RRF score가 gain의 42.09%를 차지해 기준 하이브리드 순위가 LTR에서 가장 중요한 신호였고, 브랜드 일치 피처는 1.02%였습니다.
+MRR은 binary에서 첫 E, graded에서 첫 non-I의 상위 10 역순위입니다. 전체 지표·split·해시·모델 설정은 [결과 JSON](results/metrics.json), 상위 피처 표는 [CSV](results/feature_importance.csv)에 있습니다. Feature gain은 트리 분할의 상대적 기여 지표이지 인과 효과가 아닙니다.
+
+Binary와 graded 모두 NDCG@10·MRR@10이 개선되어 모델 선택 결론은 같습니다. 개선 폭은 binary에서 NDCG +0.0155, MRR +0.0150이고 graded에서 각각 +0.0109, +0.0028입니다.
+
+따라서 binary 평가는 개선 여부를 놓치지는 않았지만, S/C 등급 차이를 반영한 성능 크기와 순위 품질은 graded NDCG로 함께 설명해야 합니다. RRF score가 gain의 42.09%를 차지해 기준 하이브리드 순위가 LTR에서 가장 중요한 신호였고, 브랜드 일치 피처는 1.02%였습니다.
 
 ## 시행착오와 의사결정
 
@@ -105,4 +115,6 @@ Binary와 graded 모두 NDCG@10·MRR@10이 개선되어 모델 선택 결론은 
 
 ## English Technical Summary
 
-WO-17 compares BM25 and dense retrieval fused with Reciprocal Rank Fusion against a LightGBM LambdaMART reranker on Amazon Science's US Task 1 small-version ESCI split. On all 8,956 test queries, the reranker improves both NDCG@10 and MRR@10 under exact-only binary and graded ESCI relevance. The benchmark supplies judged query-product candidates, so the project ranks only those candidates and does not claim full-catalog retrieval recall. It reports gain-based feature importance and preserves query-level train/test separation.
+WO-17 compares BM25 and dense retrieval fused with Reciprocal Rank Fusion against a LightGBM LambdaMART reranker on Amazon Science's US Task 1 small-version ESCI split. On all 8,956 test queries, the reranker improves both NDCG@10 and MRR@10 under exact-only binary and graded ESCI relevance.
+
+The benchmark supplies judged query-product candidates, so the project ranks only those candidates and does not claim full-catalog retrieval recall. It reports gain-based feature importance and preserves query-level train/test separation.

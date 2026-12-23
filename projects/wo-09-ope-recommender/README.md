@@ -4,7 +4,9 @@
 
 ## 문제 정의
 
-추천 로그에는 선택된 아이템의 클릭만 관측된다. 새 추천 정책을 온라인에 적용하기 전에 클릭률을 추정하려면 기록 정책이 각 아이템을 선택한 확률(propensity)과 정책 간 행동 지원 범위(support)를 반영해야 한다. 이 프로젝트는 후보 생성→랭킹 정책을 만들고, 무작위 노출 로그에서 DM(직접법, Direct Method)·IPS(역성향 가중, Inverse Propensity Scoring)·SNIPS(자기정규화 IPS, Self-Normalized IPS)·DR(이중강건, Doubly Robust)을 비교한다. 별도 Bernoulli Thompson Sampling(BTS, 베르누이 톰슨 샘플링) 로그의 실제 클릭률로 추정량을 점검한다.
+추천 로그에는 선택된 아이템의 클릭만 관측된다. 새 추천 정책을 온라인에 적용하기 전에 클릭률을 추정하려면 기록 정책이 각 아이템을 선택한 확률(propensity)과 정책 간 행동 지원 범위(support)를 반영해야 한다.
+
+이 프로젝트는 후보 생성→랭킹 정책을 만들고, 무작위 노출 로그에서 DM(직접법, Direct Method)·IPS(역성향 가중, Inverse Propensity Scoring)·SNIPS(자기정규화 IPS, Self-Normalized IPS)·DR(이중강건, Doubly Robust)을 비교한다. 별도 Bernoulli Thompson Sampling(BTS, 베르누이 톰슨 샘플링) 로그의 실제 클릭률로 추정량을 점검한다.
 
 ## 가설
 
@@ -52,7 +54,7 @@
 | SNIPS | 0.7340% | 0.6323–0.8387% | 0.7029% | 0.0312%p |
 | DR | **0.7300%** | **0.6260–0.8349%** | 0.7029% | **0.0272%p** |
 
-실측 BTS의 위치 균등 평균 클릭률은 **0.7029%**이고 정규근사 95% 구간은 **0.6818–0.7239%**다. DR은 DM의 낮은 보상 예측을 IPS 잔차로 보정해 네 추정량 중 실측값과 가장 가까웠다. 평가 로그의 최소 propensity는 **1/34**, BTS 비교의 최대 중요도 가중치는 **21.26**, 유효 표본 크기는 **24,456**이다. 기본 비교에서는 가중치 절단을 적용하지 않았다.
+실측 BTS의 위치 균등 평균 클릭률은 <strong>0.7029%</strong>이고 정규근사 95% 구간은 <strong>0.6818–0.7239%</strong>다. DR은 DM의 낮은 보상 예측을 IPS 잔차로 보정해 네 추정량 중 실측값과 가장 가까웠다. 평가 로그의 최소 propensity는 **1/34**, BTS 비교의 최대 중요도 가중치는 **21.26**, 유효 표본 크기는 **24,456**이다. 기본 비교에서는 가중치 절단을 적용하지 않았다.
 
 | 추천 방식 | 후보 Recall@10 | 관측 클릭 nDCG@3 |
 |---|---:|---:|
@@ -69,7 +71,7 @@
 
 고정 prior 정책의 행동 분포 불일치를 확인한 뒤, 검증 대상 로그를 행동 확률 적합과 실제 클릭 측정으로 분리했다. 시간대·위치별 행동 복제의 가중 TV 거리는 **0.036**이고, 검증 클릭은 정책 적합에 사용하지 않았다. DM의 매우 좁은 구간은 고정된 보상 모델을 조건으로 재표본추출한 결과이므로 모델 편향을 제거하지 않는다. DR은 실측값에 가까웠고 IPS도 비슷한 결과를 제공했다.
 
-추천 측면에서는 과거 친화도 신호가 있는 평가 문맥이 **2.61%**에 그쳤다. 후보 Recall@10은 **0.0051** 높아졌지만 최종 nDCG@3은 **0.0003** 낮았다. 후보 발견과 상위 순위 품질을 별도로 측정해야 한다는 결론에 따라 두 지표를 함께 보고한다.
+추천 측면에서는 과거 친화도 신호가 있는 평가 문맥이 <strong>2.61%</strong>에 그쳤다. 후보 Recall@10은 **0.0051** 높아졌지만 최종 nDCG@3은 **0.0003** 낮았다. 후보 발견과 상위 순위 품질을 별도로 측정해야 한다는 결론에 따라 두 지표를 함께 보고한다.
 
 ## 측정 경계 (한계)
 
@@ -104,4 +106,6 @@
 
 ## English Technical Summary
 
-This project builds a two-stage recommender and evaluates it on propensity-logged ZOZOTOWN bandit data. Popularity and historical item affinity retrieve ten candidates; a calibrated, position-aware LightGBM model reranks three items. For OPE validation, an hourly BTS policy is reconstructed from action-only target logs, while disjoint BTS clicks provide the observed reference. Position-standardized DM, IPS, SNIPS, and DR estimates are compared with stratified bootstrap intervals. DR is closest to the observed BTS click rate, while the recommender improves candidate recall but not logged-click nDCG. The new recommender has no factual deployment outcome.
+This project builds a two-stage recommender and evaluates it on propensity-logged ZOZOTOWN bandit data. Popularity and historical item affinity retrieve ten candidates; a calibrated, position-aware LightGBM model reranks three items. For OPE validation, an hourly BTS policy is reconstructed from action-only target logs, while disjoint BTS clicks provide the observed reference.
+
+Position-standardized DM, IPS, SNIPS, and DR estimates are compared with stratified bootstrap intervals. DR is closest to the observed BTS click rate, while the recommender improves candidate recall but not logged-click nDCG. The new recommender has no factual deployment outcome.

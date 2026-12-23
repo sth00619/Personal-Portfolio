@@ -3,7 +3,9 @@
 
 ## 문제 정의
 
-여러 전문 워커로 업무를 나눌 때 핵심 위험은 워커 수보다 종료되지 않는 반복, 관측되지 않는 비용, 승인 전 외부 쓰기, 재시작 후 중복 실행이다. 이 프로젝트는 감독자(supervisor)가 추출기(extractor), 조사기(investigator), 검토기(reviewer)의 결과를 받아 모든 경로를 결정하는 상태 머신을 구현한다. 각 워커의 출력은 JSON Schema로 검증하고, 모든 노드 뒤의 상태와 실행 추적(trace)을 Redis에 저장한다. 합성 지급 기록은 사람 승인 후에만 생성한다.
+여러 전문 워커로 업무를 나눌 때 핵심 위험은 워커 수보다 종료되지 않는 반복, 관측되지 않는 비용, 승인 전 외부 쓰기, 재시작 후 중복 실행이다. 이 프로젝트는 감독자(supervisor)가 추출기(extractor), 조사기(investigator), 검토기(reviewer)의 결과를 받아 모든 경로를 결정하는 상태 머신을 구현한다.
+
+각 워커의 출력은 JSON Schema로 검증하고, 모든 노드 뒤의 상태와 실행 추적(trace)을 Redis에 저장한다. 합성 지급 기록은 사람 승인 후에만 생성한다.
 
 **구현 범위**: 이 데모의 워커는 결정적 규칙이며 LLM API를 호출하지 않는다. 비용·토큰은 노드별 고정 추정치다. 실험이 증명하는 것은 오케스트레이션의 경계·재개·승인·멱등성(idempotency)이다.
 
@@ -134,4 +136,8 @@ supervisor → extractor → supervisor → investigator → supervisor
 
 ## English Technical Summary
 
-Built a supervisor-led, Redis-checkpointed workflow for 30 labeled synthetic insurance claims. Extractor, investigator, and reviewer workers exchange JSON Schema-validated handoffs, while only the supervisor routes transitions. The engine enforces 16-step, 3,000 estimated-token, and $0.005 modeled-cost caps before each node. Five cases required a reviewer return and still terminated. A paused case resumed from a Redis snapshot in a new engine instance with the same path and final state as an uninterrupted run. Payable cases stop at an explicit human-approval gate; an atomic Redis script writes the synthetic payout record and terminal snapshot together. All 30 terminal labels matched and nine tests passed. Workers are deterministic rules, and reported token and cost numbers are modeled rather than live LLM usage.
+Built a supervisor-led, Redis-checkpointed workflow for 30 labeled synthetic insurance claims. Extractor, investigator, and reviewer workers exchange JSON Schema-validated handoffs, while only the supervisor routes transitions.
+
+The engine enforces 16-step, 3,000 estimated-token, and $0.005 modeled-cost caps before each node. Five cases required a reviewer return and still terminated. A paused case resumed from a Redis snapshot in a new engine instance with the same path and final state as an uninterrupted run.
+
+Payable cases stop at an explicit human-approval gate; an atomic Redis script writes the synthetic payout record and terminal snapshot together. All 30 terminal labels matched and nine tests passed. Workers are deterministic rules, and reported token and cost numbers are modeled rather than live LLM usage.

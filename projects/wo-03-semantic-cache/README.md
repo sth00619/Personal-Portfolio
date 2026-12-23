@@ -3,7 +3,9 @@
 
 ## 문제 정의
 
-LLM 서비스에는 같은 의도의 질문이 표현만 바뀌어 반복된다. 매번 모델을 호출하면 비용과 꼬리 지연(tail latency)이 늘지만, 의미가 다른 질문에 이전 답을 반환하는 오탐 적중(false hit)은 비용 절감보다 큰 품질·보안 문제를 만든다. 이 프로젝트는 Redis 정확 일치, FAISS 의미 유사(semantic), 정적 시스템 프롬프트 프리픽스(prefix, 앞부분 고정 구간)의 3단 캐시를 구현하고, 1,000개 요청 재생으로 비용·지연 절감과 잘못된 응답 재사용을 함께 측정한다.
+LLM 서비스에는 같은 의도의 질문이 표현만 바뀌어 반복된다. 매번 모델을 호출하면 비용과 꼬리 지연(tail latency)이 늘지만, 의미가 다른 질문에 이전 답을 반환하는 오탐 적중(false hit)은 비용 절감보다 큰 품질·보안 문제를 만든다.
+
+이 프로젝트는 Redis 정확 일치, FAISS 의미 유사(semantic), 정적 시스템 프롬프트 프리픽스(prefix, 앞부분 고정 구간)의 3단 캐시를 구현하고, 1,000개 요청 재생으로 비용·지연 절감과 잘못된 응답 재사용을 함께 측정한다.
 
 ## 가설
 
@@ -115,7 +117,9 @@ model + temperature + tool set + system prompt version + tenant ID + customer ti
 
 ## 측정 경계
 
-각 Quora 쌍을 별도 테넌트 범위로 격리해 오탐 적중을 라벨 기준으로 정확히 판정했다 — 실서비스에서는 한 테넌트 안에 후보가 여러 개이므로 근사 최근접 이웃(ANN) 후보 충돌을 추가 평가해야 한다. 시맨틱 적중이 9건뿐이라 0% 오탐 적중의 통계적 신뢰 구간은 넓다. 비용·p50/p95는 고정 가격·토큰·지연 가정 기반 시뮬레이션이며 실제 모델·리전·동시성에 따라 달라진다. Redis 영속성, 다중 프로세스 FAISS 동기화, 축출 정책(eviction policy), 캐시 쇄도 방지(cache stampede)는 구현 범위 밖이다. Quora 문장은 고객지원 대화의 사용자·주문·권한 문맥을 포함하지 않는다.
+각 Quora 쌍을 별도 테넌트 범위로 격리해 오탐 적중을 라벨 기준으로 정확히 판정했다 — 실서비스에서는 한 테넌트 안에 후보가 여러 개이므로 근사 최근접 이웃(ANN) 후보 충돌을 추가 평가해야 한다. 시맨틱 적중이 9건뿐이라 0% 오탐 적중의 통계적 신뢰 구간은 넓다.
+
+비용·p50/p95는 고정 가격·토큰·지연 가정 기반 시뮬레이션이며 실제 모델·리전·동시성에 따라 달라진다. Redis 영속성, 다중 프로세스 FAISS 동기화, 축출 정책(eviction policy), 캐시 쇄도 방지(cache stampede)는 구현 범위 밖이다. Quora 문장은 고객지원 대화의 사용자·주문·권한 문맥을 포함하지 않는다.
 
 **다음 단계**: 더 큰 재생셋과 온라인 섀도 트래픽(shadow traffic)으로 임계값·테넌트 내 ANN 충돌 재검증, 도메인 로그 기반 임계값 재튜닝.
 
@@ -143,4 +147,6 @@ model + temperature + tool set + system prompt version + tenant ID + customer ti
 
 Built a three-tier LLM cache with Redis exact matching, tenant-isolated FAISS semantic retrieval, and static system-prompt prefix reuse. Cache keys include model, temperature, tools, system-prompt version, tenant ID, and customer tier. Redis and semantic entries have one-hour TTLs, and prompt-version invalidation removes both Redis and FAISS state.
 
-A Quora-trained DistilBERT bi-encoder was tuned on 2,000 labeled pairs and evaluated on a separate 1,000-request replay. A conservative 0.993 cosine threshold produced 9 semantic hits with zero false hits, satisfying the <1% gate, while 150 exact hits yielded a 15.9% response hit rate. Prefix reuse assisted another 839 requests. Under the documented deterministic workload model, total cost fell by 67.53%, p50 latency by 19.75%, and p95 latency by 15.70%. Changing the system prompt from v1 to v2 caused the same question to miss, demonstrating version-safe cache busting.
+A Quora-trained DistilBERT bi-encoder was tuned on 2,000 labeled pairs and evaluated on a separate 1,000-request replay. A conservative 0.993 cosine threshold produced 9 semantic hits with zero false hits, satisfying the <1% gate, while 150 exact hits yielded a 15.9% response hit rate.
+
+Prefix reuse assisted another 839 requests. Under the documented deterministic workload model, total cost fell by 67.53%, p50 latency by 19.75%, and p95 latency by 15.70%. Changing the system prompt from v1 to v2 caused the same question to miss, demonstrating version-safe cache busting.

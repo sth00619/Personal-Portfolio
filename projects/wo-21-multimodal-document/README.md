@@ -25,7 +25,9 @@
 
 FUNSD의 공식 페이지는 199개 양식, 31,485개 단어, 9,707개 의미 엔터티, 5,304개 관계 및 학습 149/평가 50 분할을 안내한다. [공식 프로젝트 페이지](https://guillaumejaume.github.io/FUNSD/)의 2019년 논문을 출처로 둔다. 다운로드 archive SHA-256은 `c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f`다.
 
-**재현 중 발견한 집계 차이**: 내려받은 archive의 OCR 단어 레코드는 31,485개로 페이지와 일치하지만, `form` 레코드 직접 합계는 엔터티 9,743개였고 전체 directed relation 쌍은 5,294개였다. 공식 요약의 9,707/5,304와 차이가 있어 어느 쪽 숫자에도 맞춰 조정하지 않았다. 질문-답변 subset은 학습 3,129개, 평가 837개 링크다. 다운로드 스크립트는 archive checksum과 149/50 파일 수를 검증한다. 이 차이와 라이선스 메모는 [data/README.md](data/README.md)에 기록했다.
+**재현 중 발견한 집계 차이**: 내려받은 archive의 OCR 단어 레코드는 31,485개로 페이지와 일치하지만, `form` 레코드 직접 합계는 엔터티 9,743개였고 전체 directed relation 쌍은 5,294개였다.
+
+공식 요약의 9,707/5,304와 차이가 있어 어느 쪽 숫자에도 맞춰 조정하지 않았다. 질문-답변 subset은 학습 3,129개, 평가 837개 링크다. 다운로드 스크립트는 archive checksum과 149/50 파일 수를 검증한다. 이 차이와 라이선스 메모는 [data/README.md](data/README.md)에 기록했다.
 
 ## 파이프라인
 
@@ -46,13 +48,17 @@ FUNSD의 공식 페이지는 199개 양식, 31,485개 단어, 9,707개 의미 �
 
 ## 시행착오와 의사결정
 
-초기 0.5 임계값은 class-balanced 분류기에서도 테스트 후보 21,727개 중 텍스트 전용 7,871개, 레이아웃 모델 1,884개를 양성으로 예측했고 F1은 각각 10.75%, 56.67%였다. fold별 TF-IDF를 fit하는 문서 그룹 5-fold에서 임계값을 선택한 뒤 예측 수는 4,694개와 1,211개, 테스트 F1은 12.01%와 62.50%였다. 세 번째 기준선으로 학습에서 거리 cutoff를 고른 좌표 규칙은 36.36% F1을 냈다. 레이아웃 정보가 이 split에서 큰 이득을 줬지만, 낮은 텍스트 기준선과 테스트 문서 수를 함께 공개한다.
+초기 0.5 임계값은 class-balanced 분류기에서도 테스트 후보 21,727개 중 텍스트 전용 7,871개, 레이아웃 모델 1,884개를 양성으로 예측했고 F1은 각각 10.75%, 56.67%였다.
+
+fold별 TF-IDF를 fit하는 문서 그룹 5-fold에서 임계값을 선택한 뒤 예측 수는 4,694개와 1,211개, 테스트 F1은 12.01%와 62.50%였다. 세 번째 기준선으로 학습에서 거리 cutoff를 고른 좌표 규칙은 36.36% F1을 냈다. 레이아웃 정보가 이 split에서 큰 이득을 줬지만, 낮은 텍스트 기준선과 테스트 문서 수를 함께 공개한다.
 
 오류 20건을 직접 확인했을 때 남은 유형은 ① 표의 인접 열·행이나 반복 필드에서 가까운 잘못된 값을 고르는 경우, ② 질문과 답변이 멀리 떨어지거나 답변 상자가 여러 줄로 넓게 이어져 연결을 놓치는 경우, ③ 체크박스·짧은 숫자·기호처럼 단어 의미가 약해 좌표만으로 구분하기 어려운 경우였다. 테스트 전체에서는 텍스트 모델이 맞혔지만 레이아웃 모델이 틀린 506쌍(거짓 양성 418, 누락 88)도 확인했다.
 
 ## 측정 경계 (한계)
 
-**다음 단계**: gold 엔터티 가정을 제거한 end-to-end 엔터티 추출과 실제 OCR 출력을 추가해 현재 링크 비교를 전체 문서 추출로 확장한다. 본 실험은 FUNSD에 포함된 OCR 텍스트를 그대로 사용했으므로 이미지 노이즈가 OCR 오류를 일으킨 비율은 측정하지 않았다. 공식 요약의 엔터티·관계 집계와 다운로드 archive의 직접 파싱 결과가 다르며, 공식 프로젝트 페이지에서 명시적인 데이터 재배포 라이선스를 확인하지 못했다. 원본 이미지와 상세 오류 레코드는 Git에 포함하지 않는다.
+**다음 단계**: gold 엔터티 가정을 제거한 end-to-end 엔터티 추출과 실제 OCR 출력을 추가해 현재 링크 비교를 전체 문서 추출로 확장한다. 본 실험은 FUNSD에 포함된 OCR 텍스트를 그대로 사용했으므로 이미지 노이즈가 OCR 오류를 일으킨 비율은 측정하지 않았다.
+
+공식 요약의 엔터티·관계 집계와 다운로드 archive의 직접 파싱 결과가 다르며, 공식 프로젝트 페이지에서 명시적인 데이터 재배포 라이선스를 확인하지 못했다. 원본 이미지와 상세 오류 레코드는 Git에 포함하지 않는다.
 
 ## 재현
 
@@ -88,4 +94,8 @@ docker compose run --build --rm experiment
 
 ## English Technical Summary
 
-WO-21 compares question-answer entity-link classifiers on the official FUNSD split: 149 training forms and 50 test forms. On 21,727 candidate links from 47 test forms with answer entities, the text-only TF-IDF model reached 12.01% micro link F1; adding normalized geometry features reached 62.50%, a paired gain of 50.49 percentage points (document-bootstrap 95% CI [46.20, 55.13], Wilcoxon p=1.42e-14). A distance-only rule reached 36.36% F1. Twenty visual error reviews found neighboring table fields, spatially displaced or multi-line answers, and symbolic values among remaining failure patterns. Three official test forms had no answer entities. The reported metric assumes gold entities and does not measure OCR or end-to-end extraction. The downloaded archive's direct entity/link counts differ slightly from the dataset overview and are recorded with its SHA-256.
+WO-21 compares question-answer entity-link classifiers on the official FUNSD split: 149 training forms and 50 test forms. On 21,727 candidate links from 47 test forms with answer entities, the text-only TF-IDF model reached 12.01% micro link F1; adding normalized geometry features reached 62.50%, a paired gain of 50.49 percentage points (document-bootstrap 95% CI [46.20, 55.13], Wilcoxon p=1.42e-14).
+
+A distance-only rule reached 36.36% F1. Twenty visual error reviews found neighboring table fields, spatially displaced or multi-line answers, and symbolic values among remaining failure patterns. Three official test forms had no answer entities.
+
+The reported metric assumes gold entities and does not measure OCR or end-to-end extraction. The downloaded archive's direct entity/link counts differ slightly from the dataset overview and are recorded with its SHA-256.

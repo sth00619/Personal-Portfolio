@@ -67,7 +67,7 @@ docker compose up -d --wait db
 
 ### 코호트 리텐션
 
-분모는 최초 배송 완료 구매월의 고객 수다. 다음 달 관측이 가능한 22개 코호트의 합산 고객 87,214명 중 421명이 돌아와 가중 리텐션은 **0.483%**였다. 세 달 후는 **0.255%**, 6개월 후 **0.232%**, 12개월 후 **0.166%**였다. 코호트 크기 100명 미만인 두 행은 시각화에서 제외했지만 CSV에는 보존했다.
+분모는 최초 배송 완료 구매월의 고객 수다. 다음 달 관측이 가능한 22개 코호트의 합산 고객 87,214명 중 421명이 돌아와 가중 리텐션은 <strong>0.483%</strong>였다. 세 달 후는 **0.255%**, 6개월 후 **0.232%**, 12개월 후 <strong>0.166%</strong>였다. 코호트 크기 100명 미만인 두 행은 시각화에서 제외했지만 CSV에는 보존했다.
 
 | 최초 구매 후 경과 월 | 관측 가능한 코호트 수 | 초기 고객 수 합 | 재방문 고객 수 합 | 가중 리텐션 |
 |---:|---:|---:|---:|---:|
@@ -197,4 +197,8 @@ Kaplan-Meier 추정은 관측 종료까지 재구매가 없었다고 확정하�
 
 ## English Technical Summary
 
-This project analyzes Olist marketplace retention using PostgreSQL cohort SQL, an RFM profile, a Kaplan-Meier estimate, and first-order experience comparisons. Across all order statuses, `customer_unique_id` identifies 2,997 repeat customers among 96,096 customers (3.12%); using the order-level `customer_id` incorrectly returns zero. For delivered orders, the cohort population contains 93,358 customers with a 3.00% repeat rate. Weighted one-month retention is 0.483%. At 90 days, Kaplan-Meier estimates a 97.87% probability of no second delivered order, with right-censoring represented explicitly. A monthly revenue decline of 26.90% is decomposed mostly to the change in customer count. Review and delivery-delay differences are small observational associations, not causal effects. The short observation window and marketplace's diverse purchase needs limit claims about retention economics.
+This project analyzes Olist marketplace retention using PostgreSQL cohort SQL, an RFM profile, a Kaplan-Meier estimate, and first-order experience comparisons. Across all order statuses, `customer_unique_id` identifies 2,997 repeat customers among 96,096 customers (3.12%); using the order-level `customer_id` incorrectly returns zero.
+
+For delivered orders, the cohort population contains 93,358 customers with a 3.00% repeat rate. Weighted one-month retention is 0.483%. At 90 days, Kaplan-Meier estimates a 97.87% probability of no second delivered order, with right-censoring represented explicitly.
+
+A monthly revenue decline of 26.90% is decomposed mostly to the change in customer count. Review and delivery-delay differences are small observational associations, not causal effects. The short observation window and marketplace's diverse purchase needs limit claims about retention economics.
