@@ -30,8 +30,8 @@
 
 `docker compose run --rm -v "$PWD:/app" experiment python data/audit.py`로 각 파일의 **앞 40,000행**을 검사했다. 결과 원본은 `results/data_audit.json`에 있다.
 
-- 40개 컬럼: `label`(int32), `integer_feature_1`~`integer_feature_13`(int32 또는 결측을 포함한 float64), `categorical_feature_1`~`categorical_feature_26`(문자열/object).
-- `label`은 검사한 160,000행에서 0 또는 1만 있었고 파싱 실패가 없었다. 양성 수는 날짜 순서대로 1,192, 1,285, 1,341, 1,244건이다. 전체 표본 양성률은 5,062 / 160,000 = **3.16375%**다.
+- 40개 컬럼: `label`(int32), `integer_feature_1`\~`integer_feature_13`(int32 또는 결측을 포함한 float64), `categorical_feature_1`\~`categorical_feature_26`(문자열/object).
+- `label`은 검사한 160,000행에서 0 또는 1만 있었고 파싱 실패가 없었다. 양성 수는 날짜 순서대로 1,192, 1,285, 1,341, 1,244건이다. 전체 표본 양성률은 5,062 / 160,000 = <strong>3.16375%</strong>다.
 - 결측 셀은 파일별로 155,511 / 1,600,000, 153,547 / 1,600,000, 152,869 / 1,600,000, 156,336 / 1,600,000이다. `integer_feature_4`는 첫 파일의 40,000행 중 17,875행에서 결측이었다.
 - 고카디널리티 범주가 실제로 있다. 첫 파일의 40,000행에서 `categorical_feature_20`의 고유값 12,080개, `categorical_feature_1` 11,856개, `categorical_feature_22` 11,405개였다. 이것은 전체 cardinality가 아니다.
 - 공식 설명에 따라 13개 수치형, 26개 해시 처리 범주형의 의미는 공개되지 않는다. 라벨은 양성과 음성이 서로 다른 비율로 부분 표본화되어 있어 이 표본의 클릭률을 실제 광고 트래픽의 CTR로 일반화할 수 없다.

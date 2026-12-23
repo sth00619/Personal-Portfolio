@@ -59,7 +59,9 @@ WO-18이 장애조치·속도 제한·사용량 회계라는 게이트웨이 신
 | all-premium B | 76.46% | 80.36% | 72.64% | 72.64% |
 | router 0.50 | 64.24% | 76.22% | 52.51% | 52.51% |
 
-캐시 train 검증 정밀도는 99.71%였지만 held-out top-1 정밀도는 90.49%로 떨어졌습니다. 해당 test replay의 2,958개 same-intent 변형 중 2,664개는 올바른 캐시 이웃을 골랐고, 25,014개 다른 질문 후보 중 잘못된 top-1 재사용 사례가 280건이었습니다. 이 오답 재사용 사례의 평균 F1은 정답 경로 63.19%에서 재사용 응답 16.11%로 떨어졌습니다. 후보 pool은 동일 문단 요청이 미리 들어 있는 warm-cache 시나리오이므로 재사용률은 운영 트래픽 예측이 아닙니다. 따라서 계산된 49.86% 추가 비용 절감은 품질 안전 기준을 충족한 배포 절감으로 주장하지 않습니다.
+캐시 train 검증 정밀도는 99.71%였지만 held-out top-1 정밀도는 90.49%로 떨어졌습니다. 해당 test replay의 2,958개 same-intent 변형 중 2,664개는 올바른 캐시 이웃을 골랐고, 25,014개 다른 질문 후보 중 잘못된 top-1 재사용 사례가 280건이었습니다.
+
+이 오답 재사용 사례의 평균 F1은 정답 경로 63.19%에서 재사용 응답 16.11%로 떨어졌습니다. 후보 pool은 동일 문단 요청이 미리 들어 있는 warm-cache 시나리오이므로 재사용률은 운영 트래픽 예측이 아닙니다. 따라서 계산된 49.86% 추가 비용 절감은 품질 안전 기준을 충족한 배포 절감으로 주장하지 않습니다.
 
 ## 시행착오와 의사결정
 
@@ -110,4 +112,8 @@ docker compose run --rm experiment
 
 ## English Technical Summary
 
-WO-22 reuses all 11,873 SQuAD 2.0 dev questions and the stored prompt A/B answers from WO-20's GPT-6 Luna run. It trains a question-text TF-IDF router on an article-title split and evaluates a conservative semantic-cache threshold. At a 0.50 router cutoff, the routed policy reduced modeled cost by 51.04% versus the all-premium profile while token F1 fell by 12.22 points (76.46% to 64.24%). The six-cutoff curve ranges from 93.50% modeled savings at 53.75% F1 to 0.04% savings at 76.45% F1. The cache threshold met a 99.5% precision gate on training articles (99.71%) but achieved only 90.49% held-out top-1 precision; wrong reuse reduced F1 by 4.46 points in the controlled replay. The estimated 49.86% second-pass savings therefore does not pass the held-out quality gate. A/B are prompts to the same model, and the two rate profiles are copied from WO-20 and WO-18; these figures are a policy simulation, not a comparison of distinct live models or billed costs.
+WO-22 reuses all 11,873 SQuAD 2.0 dev questions and the stored prompt A/B answers from WO-20's GPT-6 Luna run. It trains a question-text TF-IDF router on an article-title split and evaluates a conservative semantic-cache threshold. At a 0.50 router cutoff, the routed policy reduced modeled cost by 51.04% versus the all-premium profile while token F1 fell by 12.22 points (76.46% to 64.24%).
+
+The six-cutoff curve ranges from 93.50% modeled savings at 53.75% F1 to 0.04% savings at 76.45% F1. The cache threshold met a 99.5% precision gate on training articles (99.71%) but achieved only 90.49% held-out top-1 precision; wrong reuse reduced F1 by 4.46 points in the controlled replay.
+
+The estimated 49.86% second-pass savings therefore does not pass the held-out quality gate. A/B are prompts to the same model, and the two rate profiles are copied from WO-20 and WO-18; these figures are a policy simulation, not a comparison of distinct live models or billed costs.

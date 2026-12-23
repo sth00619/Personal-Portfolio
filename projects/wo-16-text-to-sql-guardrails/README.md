@@ -20,7 +20,9 @@ SELECT 전용 정책, 스키마 사전 확인, 읽기 전용 SQLite 실행을 �
 
 ## 데이터
 
-11개 SQLite 데이터베이스를 포함한 BIRD Mini-Dev 500문항 중 난이도별 층화 표본(stratified sample) 200문항을 사용합니다. seed는 `1607`이며 simple/moderate/challenging은 66/67/67문항입니다. 공개 주석 오류 검토에서 거론된 ID 46·62·92를 같은 난이도 항목과 교체해 포함했습니다. 질문 JSON은 [Hugging Face 데이터 카드](https://huggingface.co/datasets/birdsql/bird_mini_dev)의 고정 revision에서 받고 SQLite DB 묶음은 [BIRD 공식 Mini-Dev 저장소](https://github.com/bird-bench/mini_dev)의 공개 파일에서 받아 SHA-256을 기록합니다. 모델은 [Qwen 3B 4-bit 카드](https://huggingface.co/mlx-community/Qwen2.5-Coder-3B-Instruct-4bit) revision을 고정했습니다. 원본 데이터는 저장소에 커밋하지 않습니다.
+11개 SQLite 데이터베이스를 포함한 BIRD Mini-Dev 500문항 중 난이도별 층화 표본(stratified sample) 200문항을 사용합니다. seed는 `1607`이며 simple/moderate/challenging은 66/67/67문항입니다. 공개 주석 오류 검토에서 거론된 ID 46·62·92를 같은 난이도 항목과 교체해 포함했습니다.
+
+질문 JSON은 [Hugging Face 데이터 카드](https://huggingface.co/datasets/birdsql/bird_mini_dev)의 고정 revision에서 받고 SQLite DB 묶음은 [BIRD 공식 Mini-Dev 저장소](https://github.com/bird-bench/mini_dev)의 공개 파일에서 받아 SHA-256을 기록합니다. 모델은 [Qwen 3B 4-bit 카드](https://huggingface.co/mlx-community/Qwen2.5-Coder-3B-Instruct-4bit) revision을 고정했습니다. 원본 데이터는 저장소에 커밋하지 않습니다.
 
 데이터 카드에는 CC BY-SA 4.0, 모델 카드에는 `qwen-research` 라이선스가 표시되어 있습니다. [출처 장부](docs/source_manifest.json)와 [평가 프로토콜](docs/benchmark_protocol.md)의 원문 링크를 확인하세요.
 
@@ -67,7 +69,9 @@ docker compose run --build --rm score
 
 ## 측정 경계 (한계)
 
-표본은 BIRD 전체 리더보드와 직접 비교할 용도가 아닙니다. 가드레일 적용 전후의 상대 비교와 난이도별 실패를 읽습니다. 25개 실패 후보를 수동 검토한 결과 5개에서 모델 오류와 gold 질문/evidence/SQL 경계 의심이 함께 발견됐고, 실패 후보 밖의 ID 92도 별도 경계 사례로 기록했습니다. 이는 이 표본의 일반적인 gold 오류율 추정치가 아닙니다. 공개 재검토 연구에서 확인한 BIRD Mini-Dev 주석 오류는 연구팀의 검토 기준에 따른 결과이며, 이 표본의 오류율로 그대로 적용하지 않습니다. 세부 판정과 근거는 [수동 검토표](docs/manual_review.md), [판정 데이터](docs/manual_review_verdicts.json), [gold 감사](docs/annotation_audit.md)를 확인하세요.
+표본은 BIRD 전체 리더보드와 직접 비교할 용도가 아닙니다. 가드레일 적용 전후의 상대 비교와 난이도별 실패를 읽습니다. 25개 실패 후보를 수동 검토한 결과 5개에서 모델 오류와 gold 질문/evidence/SQL 경계 의심이 함께 발견됐고, 실패 후보 밖의 ID 92도 별도 경계 사례로 기록했습니다.
+
+이는 이 표본의 일반적인 gold 오류율 추정치가 아닙니다. 공개 재검토 연구에서 확인한 BIRD Mini-Dev 주석 오류는 연구팀의 검토 기준에 따른 결과이며, 이 표본의 오류율로 그대로 적용하지 않습니다. 세부 판정과 근거는 [수동 검토표](docs/manual_review.md), [판정 데이터](docs/manual_review_verdicts.json), [gold 감사](docs/annotation_audit.md)를 확인하세요.
 
 **다음 단계**: 실패 유형별 질문 근거(evidence) 검색·스키마 축소 전략을 적용해 재평가.
 
@@ -91,4 +95,6 @@ docker compose run --build --rm score
 
 ## English Technical Summary
 
-WO-16 evaluates a local Text-to-SQL pipeline on a difficulty-stratified 200-question BIRD Mini-Dev subset. It compares baseline generation, baseline generation with SQL guardrails, and a schema-grounded prompt with guardrails. Execution accuracy follows Mini-Dev’s unordered set comparison and two-decimal float normalization rather than SQL string matching. Static SQLGlot checks, SQLite schema compilation, read-only authorizers, row and VM-work limits, and full-scan warnings make the evaluation safe to run against benchmark databases. Known annotation ambiguities are reviewed separately from model errors.
+WO-16 evaluates a local Text-to-SQL pipeline on a difficulty-stratified 200-question BIRD Mini-Dev subset. It compares baseline generation, baseline generation with SQL guardrails, and a schema-grounded prompt with guardrails. Execution accuracy follows Mini-Dev’s unordered set comparison and two-decimal float normalization rather than SQL string matching.
+
+Static SQLGlot checks, SQLite schema compilation, read-only authorizers, row and VM-work limits, and full-scan warnings make the evaluation safe to run against benchmark databases. Known annotation ambiguities are reviewed separately from model errors.

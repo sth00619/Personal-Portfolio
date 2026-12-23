@@ -2,7 +2,9 @@
 
 > 개인 프로젝트 · 대응 직군: MLOps · 데이터: WO-07에서 감사한 Kaggle Avazu CTR Prediction 평가 표본; 대회 이용 조건 적용
 
-**골든셋 기준**: 새 레이블을 만들지 않고 WO-07이 검증한 Avazu 표본의 마지막 두 평가 구간 201,137행을 고정한다. 버전 A는 WO-07 LightGBM 기준 모델의 0.5 임계값 예측이다. 회귀는 사전 지정한 `device_type=0`에서 정확도가 5%p 이상 낮고, 세 평가 세그먼트에 대한 다중 검정을 보정한 단측 p-value가 0.05 미만인 경우로 정의한다. 버전 B의 통제 회귀 크기는 10%p로 주입한다. 이 골든셋은 회귀 탐지기를 평가하며 새 모델의 실서비스 성능을 추정하지 않는다.
+**골든셋 기준**: 새 레이블을 만들지 않고 WO-07이 검증한 Avazu 표본의 마지막 두 평가 구간 201,137행을 고정한다. 버전 A는 WO-07 LightGBM 기준 모델의 0.5 임계값 예측이다.
+
+회귀는 사전 지정한 `device_type=0`에서 정확도가 5%p 이상 낮고, 세 평가 세그먼트에 대한 다중 검정을 보정한 단측 p-value가 0.05 미만인 경우로 정의한다. 버전 B의 통제 회귀 크기는 10%p로 주입한다. 이 골든셋은 회귀 탐지기를 평가하며 새 모델의 실서비스 성능을 추정하지 않는다.
 
 ## 문제 정의
 
@@ -24,7 +26,9 @@
 
 ## 데이터
 
-WO-07에서 Avazu `train.gz`의 체크섬·스키마·행 수·순서를 검증하고 `crc32(id) % 40 == 17`로 만든 고정 표본을 사용한다. 학습 구간은 596,330행, 보정 구간은 213,049행이며, WO-19은 기존 WO-07 LightGBM 기준 모델을 학습 구간에 다시 적합하고 마지막 두 평가 구간 201,137행만 분석한다. 본문에서 사용한 세그먼트 표본 수는 `device_type=0: 10,236`, `1: 186,600`, `4: 3,660`, `5: 641`이다. 행 단위 예측이나 원본 데이터는 결과물에 저장하지 않는다.
+WO-07에서 Avazu `train.gz`의 체크섬·스키마·행 수·순서를 검증하고 `crc32(id) % 40 == 17`로 만든 고정 표본을 사용한다. 학습 구간은 596,330행, 보정 구간은 213,049행이며, WO-19은 기존 WO-07 LightGBM 기준 모델을 학습 구간에 다시 적합하고 마지막 두 평가 구간 201,137행만 분석한다.
+
+본문에서 사용한 세그먼트 표본 수는 `device_type=0: 10,236`, `1: 186,600`, `4: 3,660`, `5: 641`이다. 행 단위 예측이나 원본 데이터는 결과물에 저장하지 않는다.
 
 `data/README.md`에는 입력 파일 위치와 재현 절차가 있다. 평가 표본은 WO-07 `data/avazu_sample.csv.gz`에 준비되어 있어야 한다.
 
@@ -32,7 +36,9 @@ WO-07에서 Avazu `train.gz`의 체크섬·스키마·행 수·순서를 검증�
 
 WO-07 표본 로드 → 기존 시간 분할·train 전용 범주 변환기 → 기존 LightGBM 기준 모델 → 평가 행별 정확도 벡터 A → 레이블 기반 통제 변형 B/C → 세그먼트별 단측 검정·다중 검정 보정 → 크기별 반복 표본 추출 → 집계 결과 JSON/CSV.
 
-정확도 차이는 `버전 − 기준선`의 퍼센트 포인트(percentage point)다. 쌍체 t-검정(paired t-test)은 3개 세그먼트에 Holm step-down 보정(Holm step-down correction), 부트스트랩(bootstrap)은 가족 단위 오류율(family-wise error rate) 0.05를 위한 Bonferroni 보정(Bonferroni correction) 단측 상한을 사용한다. 운영 회귀 플래그는 보정 검정 통과와 관측 하락 5%p 이상을 모두 요구한다. 모의 실험의 거짓 양성률(false-positive rate)은 이 운영 플래그와 통계적 유의성만 보는 플래그를 별도로 집계한다.
+정확도 차이는 `버전 − 기준선`의 퍼센트 포인트(percentage point)다. 쌍체 t-검정(paired t-test)은 3개 세그먼트에 Holm step-down 보정(Holm step-down correction), 부트스트랩(bootstrap)은 가족 단위 오류율(family-wise error rate) 0.05를 위한 Bonferroni 보정(Bonferroni correction) 단측 상한을 사용한다.
+
+운영 회귀 플래그는 보정 검정 통과와 관측 하락 5%p 이상을 모두 요구한다. 모의 실험의 거짓 양성률(false-positive rate)은 이 운영 플래그와 통계적 유의성만 보는 플래그를 별도로 집계한다.
 
 ## 결과 (Ship Gate 표)
 
@@ -51,8 +57,8 @@ WO-07 표본 로드 → 기존 시간 분할·train 전용 범주 변환기 → 
 
 | 비교 (세그먼트 `0`) | 정확도 차이 | 단측 쌍체 t p-value | Holm 보정 p-value | 쌍체 부트스트랩 95% 구간 |
 |---|---:|---:|---:|---:|
-| C − A | 0.0000%p | 0.5 | 1.0 | -0.6057~+0.6350%p |
-| B − A | -10.0039%p | 6.84×10⁻²³⁷ | 2.05×10⁻²³⁶ | -10.5998~-9.4468%p |
+| C − A | 0.0000%p | 0.5 | 1.0 | -0.6057\~+0.6350%p |
+| B − A | -10.0039%p | 6.84×10⁻²³⁷ | 2.05×10⁻²³⁶ | -10.5998\~-9.4468%p |
 
 **측정 방식**: 동일 평가 행의 이진 정답 여부 차이를 비교했다. 부트스트랩은 1,000회이며, 다중 검정 보정 상한은 별도로 계산했다. 고정 C 대조군은 t-검정과 보정 부트스트랩 모두 회귀 플래그를 내지 않았다.
 
@@ -125,4 +131,8 @@ docker compose run --build --rm experiment
 
 ## English Technical Summary
 
-This project reuses the audited Avazu holdout and LightGBM baseline from WO-07 to benchmark segment-level regression detection. The fixed holdout contains 201,137 rows. Version B injects a 10.0039 percentage-point accuracy drop into `device_type=0` while compensating errors in control segments, leaving global accuracy unchanged at 83.9025%. Version C preserves accuracy inside every eligible segment. A paired one-sided t-test with Holm correction and a paired bootstrap with Bonferroni family-wise bounds are evaluated over 2,000 resampled trials at segment sizes 50, 200, and 1,000. For the predeclared 5-point practical threshold, power rises from 56.20%/69.15% at 50 rows to 99.65% for both methods at 200 rows. The label-guided mutations benchmark detector behavior on one fixed holdout; they do not estimate realistic model retraining performance.
+This project reuses the audited Avazu holdout and LightGBM baseline from WO-07 to benchmark segment-level regression detection. The fixed holdout contains 201,137 rows. Version B injects a 10.0039 percentage-point accuracy drop into `device_type=0` while compensating errors in control segments, leaving global accuracy unchanged at 83.9025%.
+
+Version C preserves accuracy inside every eligible segment. A paired one-sided t-test with Holm correction and a paired bootstrap with Bonferroni family-wise bounds are evaluated over 2,000 resampled trials at segment sizes 50, 200, and 1,000.
+
+For the predeclared 5-point practical threshold, power rises from 56.20%/69.15% at 50 rows to 99.65% for both methods at 200 rows. The label-guided mutations benchmark detector behavior on one fixed holdout; they do not estimate realistic model retraining performance.

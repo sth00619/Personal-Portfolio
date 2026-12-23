@@ -21,7 +21,7 @@
 3. **동일 질문·동일 모델 비교:** 같은 모델이 두 프롬프트로 각 질문에 답한다. 결과는 로컬 JSONL에 행 단위로 체크포인트해 중단 후 이어서 생성한다.
 4. **자동 채점:** SQuAD 정규화 기반 EM과 token F1을 계산한다. 첫 채점에서는 `NO_ANSWER`처럼 짧은 형식만 무응답으로 잡았으나, A가 `The passage does not specify ...`처럼 문장으로 보류한 응답을 틀린 답으로 분류하는 문제가 확인됐다. 해당 표현을 채점 규칙에 추가하고 저장된 답변을 다시 채점했다.
 5. **통계 비교:** B−A 문항별 차이의 쌍체 t-검정과 paired bootstrap 95% 구간을 계산한다. 답변 가능/불가능 세그먼트의 F1 p-value에는 Holm 보정을 적용한다.
-6. **소표본·judge 비교:** 문항별 F1 차이 재표집으로 크기별 사후 검정력을 추정한다. 30문항(각 세그먼트 15개)은 후보 순서를 섞어 LLM-as-judge 1~5점을 받고, 자동 F1과 winner 일치율·Cohen's kappa·Spearman 상관을 비교한다.
+6. **소표본·judge 비교:** 문항별 F1 차이 재표집으로 크기별 사후 검정력을 추정한다. 30문항(각 세그먼트 15개)은 후보 순서를 섞어 LLM-as-judge 1\~5점을 받고, 자동 F1과 winner 일치율·Cohen's kappa·Spearman 상관을 비교한다.
 7. **비용 상한을 둔 전체 실행:** 사용자가 전체 dev를 선택했다. `gpt-6-luna` 실제 응답 usage로 산출한 토큰 비용 추정은 약 $0.67이며, 각 API 시도 전에 입력 byte 상한과 최대 출력 토큰을 예약해 로컬 누적 상한 $8에서 차단한다. 보수 예약 누계는 $4.82였다.
 
 ## 데이터
@@ -34,7 +34,9 @@ SQuAD 2.0 dev에는 **11,873문항**이 있고, 고정된 공식 파일에서 �
 
 `data/download.py` 공식 파일 다운로드·체크섬 검증 → `src/dataset.py` 문항 평탄화·표본 선택 → `src/prompts.py` 동일 질문용 A/B 프롬프트 → `src/llm.py` OpenAI Chat Completions 생성·judge와 요청 전 비용 예약 → 로컬 JSONL 체크포인트 → `src/scoring.py` EM/F1/abstention 채점 → `src/evaluation.py` 쌍체 검정·bootstrap·power → `results/` 집계 JSON/CSV.
 
-API 키는 프로젝트의 로컬 `.env`에서만 읽으며 Git에 포함하지 않는다. 전체 dev 11,873문항에 답변 생성 23,746회와 judge 30회를 요청했다. 결과에 기록된 5,201,739 입력 토큰과 290,583 출력 토큰에 `gpt-6-luna` 표준 가격($0.10/백만 입력 토큰, $0.50/백만 출력 토큰)을 적용한 사용량 비용 추정은 $0.6655다. 각 호출 전 UTF-8 byte 수를 입력 토큰 상한으로 간주한 보수 예약 누계는 $4.82이며, 로컬 가드는 $8에서 새 요청을 막는다. OpenAI 사용량 화면의 청구 집계는 별도로 확인한다. 행 단위 답변과 예약 캐시는 로컬에만 저장된다.
+API 키는 프로젝트의 로컬 `.env`에서만 읽으며 Git에 포함하지 않는다. 전체 dev 11,873문항에 답변 생성 23,746회와 judge 30회를 요청했다. 결과에 기록된 5,201,739 입력 토큰과 290,583 출력 토큰에 `gpt-6-luna` 표준 가격($0.10/백만 입력 토큰, $0.50/백만 출력 토큰)을 적용한 사용량 비용 추정은 $0.6655다.
+
+각 호출 전 UTF-8 byte 수를 입력 토큰 상한으로 간주한 보수 예약 누계는 $4.82이며, 로컬 가드는 $8에서 새 요청을 막는다. OpenAI 사용량 화면의 청구 집계는 별도로 확인한다. 행 단위 답변과 예약 캐시는 로컬에만 저장된다.
 
 ## 결과 (Ship Gate 표)
 
@@ -52,7 +54,9 @@ API 키는 프로젝트의 로컬 `.env`에서만 읽으며 Git에 포함하지 
 
 ## 시행착오와 의사결정
 
-두 종류의 시행착오가 결과 해석을 바꿨다. Hugging Face `datasets`가 `answers`를 원본 dict 대신 answer record 목록으로 정규화해 초기 로더 테스트가 실패했고, 두 형식을 모두 읽도록 수정했다. 이어 첫 채점에서는 A의 1,873개 문장형 보류 응답을 불가능 문항의 오답으로 세어 전체 F1 차이를 +35.60%p로 계산했다. 실제 응답과 judge 예시를 확인해 채점 규칙을 고치고 캐시를 다시 채점하자 차이는 +20.96%p로 수정됐다. 프롬프트 B는 여전히 높았지만, 효과 크기는 첫 채점 때보다 작았다. 현재 **13개 테스트 통과**.
+두 종류의 시행착오가 결과 해석을 바꿨다. Hugging Face `datasets`가 `answers`를 원본 dict 대신 answer record 목록으로 정규화해 초기 로더 테스트가 실패했고, 두 형식을 모두 읽도록 수정했다.
+
+이어 첫 채점에서는 A의 1,873개 문장형 보류 응답을 불가능 문항의 오답으로 세어 전체 F1 차이를 +35.60%p로 계산했다. 실제 응답과 judge 예시를 확인해 채점 규칙을 고치고 캐시를 다시 채점하자 차이는 +20.96%p로 수정됐다. 프롬프트 B는 여전히 높았지만, 효과 크기는 첫 채점 때보다 작았다. 현재 **13개 테스트 통과**.
 
 ## 측정 경계 (한계)
 
@@ -98,4 +102,8 @@ docker compose run --build --rm experiment
 
 ## English Technical Summary
 
-WO-20 compares paired prompt variants on all 11,873 SQuAD 2.0 dev questions. Prompt B improved overall token F1 by 20.96 percentage points (95% paired bootstrap CI [20.21, 21.72]); its unanswerable F1 gain was 36.59 points, while answerable false abstention rose from 0.54% to 3.34%. An initial scoring pass missed 1,873 natural-language abstentions from prompt A; a revised refusal recognizer changed the estimated overall gain from 35.60 to 20.96 points. A 30-item same-model judge sample gave 70% pairwise agreement and κ=0.366, so this is a weak cross-check rather than an independent validation. Provider-reported token usage implies an estimated $0.67 at standard GPT-6 Luna rates; the conservative local request reservation was $4.82 under an $8 cap.
+WO-20 compares paired prompt variants on all 11,873 SQuAD 2.0 dev questions. Prompt B improved overall token F1 by 20.96 percentage points (95% paired bootstrap CI [20.21, 21.72]); its unanswerable F1 gain was 36.59 points, while answerable false abstention rose from 0.54% to 3.34%.
+
+An initial scoring pass missed 1,873 natural-language abstentions from prompt A; a revised refusal recognizer changed the estimated overall gain from 35.60 to 20.96 points. A 30-item same-model judge sample gave 70% pairwise agreement and κ=0.366, so this is a weak cross-check rather than an independent validation.
+
+Provider-reported token usage implies an estimated $0.67 at standard GPT-6 Luna rates; the conservative local request reservation was $4.82 under an $8 cap.

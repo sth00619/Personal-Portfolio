@@ -72,7 +72,9 @@ docker compose run --rm experiment
 
 **다음 단계:** 별도 RCT나 더 큰 평가 표본으로 정책 차이의 불확실성을 줄이고, 실제 쿠폰 비용·마진·처치 설계를 넣어 금전 가치를 검증한다. 원본은 광고 배정 실험이며 비균일 10% 표본의 건수를 전체 사용자 수로 직접 외삽하지 않는다.
 
-네 분면은 개인의 잠재결과를 둘 다 관측해 붙인 정답이 아니다. T 모델의 `p0`, `p1`과 검증 집합 경계값으로 정의한 **모델 암시 유사 그룹**이다. persuadable 유사 그룹의 테스트 비중 **20.06%**와 익명 피처 차이는 설명용이다. 이 그룹의 실측 처치 효과는 **270.56건 [156.38, 384.74]**이지만, sleeping-dog 유사 그룹의 실측 효과는 **43.13건 [−21.70, 107.95]**으로 예측 부호와 맞는다고 단정할 수 없다. 익명 피처에는 사업상 의미를 임의로 붙이지 않는다.
+네 분면은 개인의 잠재결과를 둘 다 관측해 붙인 정답이 아니다. T 모델의 `p0`, `p1`과 검증 집합 경계값으로 정의한 **모델 암시 유사 그룹**이다. persuadable 유사 그룹의 테스트 비중 <strong>20.06%</strong>와 익명 피처 차이는 설명용이다.
+
+이 그룹의 실측 처치 효과는 <strong>270.56건 [156.38, 384.74]</strong>이지만, sleeping-dog 유사 그룹의 실측 효과는 <strong>43.13건 [−21.70, 107.95]</strong>으로 예측 부호와 맞는다고 단정할 수 없다. 익명 피처에는 사업상 의미를 임의로 붙이지 않는다.
 
 ## 개발 방식 (AI 활용 구분)
 
@@ -91,4 +93,6 @@ docker compose run --rm experiment
 
 ## English Technical Summary
 
-Using the corrected Criteo randomized ad-assignment dataset, I compared a response model with T-, S-, class-transformation, uplift-tree, and X-learner policies on the same held-out sample. The response model reached a Qini coefficient of 0.2020 and an estimated 290.64 incremental conversions at a 20% targeting budget. The validation-selected X-learner reached 0.1316 and 242.40; the paired policy difference was −48.24 conversions with a 95% bootstrap interval of [−111.51, 6.26]. The experiment therefore does not establish an uplift-policy improvement over response targeting. Segment labels are model-implied proxies, and the advertising treatment is distinct from an actual coupon offer.
+Using the corrected Criteo randomized ad-assignment dataset, I compared a response model with T-, S-, class-transformation, uplift-tree, and X-learner policies on the same held-out sample. The response model reached a Qini coefficient of 0.2020 and an estimated 290.64 incremental conversions at a 20% targeting budget.
+
+The validation-selected X-learner reached 0.1316 and 242.40; the paired policy difference was −48.24 conversions with a 95% bootstrap interval of [−111.51, 6.26]. The experiment therefore does not establish an uplift-policy improvement over response targeting. Segment labels are model-implied proxies, and the advertising treatment is distinct from an actual coupon offer.

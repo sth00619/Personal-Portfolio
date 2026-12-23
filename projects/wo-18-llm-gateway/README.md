@@ -100,4 +100,8 @@ gateway 호출은 `POST http://localhost:8080/v1/chat/completions`에 `{"prompt"
 
 ## English Technical Summary
 
-WO-18 implements a Spring Boot gateway in front of three deterministic mock providers, with Redis Lua token-bucket rate limiting, bounded retries, a circuit breaker, provider failover, and usage accounting. In a six-request primary outage scenario, all client requests completed through the backup; the first measured failover took 80 ms and final request loss was zero. Across three bursts of 20 concurrent requests, immediate rejection admitted 5 requests with a median all-response p95 of 50.18 ms, while the bounded FIFO wait admitted a median of 10 with a 1,222.28 ms p95. Normal mock usage matched exactly, but a timeout experiment exposed two provider generations whose responses did not reach the gateway: the incremental cost ledger recorded 142 of 426 micro-USD, or 33.33% accounting accuracy for that scenario. These are synthetic measurements, not commercial provider billing results.
+WO-18 implements a Spring Boot gateway in front of three deterministic mock providers, with Redis Lua token-bucket rate limiting, bounded retries, a circuit breaker, provider failover, and usage accounting. In a six-request primary outage scenario, all client requests completed through the backup; the first measured failover took 80 ms and final request loss was zero.
+
+Across three bursts of 20 concurrent requests, immediate rejection admitted 5 requests with a median all-response p95 of 50.18 ms, while the bounded FIFO wait admitted a median of 10 with a 1,222.28 ms p95.
+
+Normal mock usage matched exactly, but a timeout experiment exposed two provider generations whose responses did not reach the gateway: the incremental cost ledger recorded 142 of 426 micro-USD, or 33.33% accounting accuracy for that scenario. These are synthetic measurements, not commercial provider billing results.

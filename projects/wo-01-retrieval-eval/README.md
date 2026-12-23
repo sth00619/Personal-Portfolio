@@ -142,4 +142,6 @@ Docker Compose에서는 `docker compose run --rm retrieval-eval` 한 명령으�
 
 ## English Technical Summary
 
-This project implements a reproducible retrieval evaluation harness on the official BEIR SciFact test split. It compares chunked BM25, MiniLM dense retrieval, Reciprocal Rank Fusion, and cross-encoder reranking with document-level Recall@10, MRR, and nDCG@10. The selected 128-token hybrid retriever reached 0.8244 Recall@10, 0.6647 MRR, and 0.6942 nDCG@10 across 300 judged queries. A pull-request gate recomputes the selected configuration and fails when Recall@10 drops by more than one percentage point from the committed baseline.
+This project implements a reproducible retrieval evaluation harness on the official BEIR SciFact test split. It compares chunked BM25, MiniLM dense retrieval, Reciprocal Rank Fusion, and cross-encoder reranking with document-level Recall@10, MRR, and nDCG@10.
+
+The selected 128-token hybrid retriever reached 0.8244 Recall@10, 0.6647 MRR, and 0.6942 nDCG@10 across 300 judged queries. A pull-request gate recomputes the selected configuration and fails when Recall@10 drops by more than one percentage point from the committed baseline.

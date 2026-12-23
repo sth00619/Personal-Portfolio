@@ -30,7 +30,7 @@
 1. `python data/download.py`로 원본 범위를 받아 체크섬을 검사한다.
 2. `docker compose run --build --rm experiment`로 LightGBM pCTR 모델을 학습하고 다음 분할에서 플랫 스케일링(Platt scaling) 보정을 수행한다.
 3. 학습 로그의 광고주 낙찰가에서 경험적 조건부 CDF(누적분포함수)를 구하고 `w(b)=b/(c+b)` 형태를 맞춘다.
-4. 보정 분할에서 각 정책의 입찰 규모를 동일한 지출 목표에 맞춘다. 예산은 **학습 접두 구간의 관측 지출을 24개 시간대로 환산한 값의 50%**로 미리 정한다: `(3,606.389/8 + 3,661.117/8)/2 × 24 × 0.5 = 5,450.630`. 평가 로그의 지출·클릭은 예산이나 파라미터 선택에 사용하지 않는다.
+4. 보정 분할에서 각 정책의 입찰 규모를 동일한 지출 목표에 맞춘다. 예산은 <strong>학습 접두 구간의 관측 지출을 24개 시간대로 환산한 값의 50%</strong>로 미리 정한다: `(3,606.389/8 + 3,661.117/8)/2 × 24 × 0.5 = 5,450.630`. 평가 로그의 지출·클릭은 예산이나 파라미터 선택에 사용하지 않는다.
 5. 평가 로그를 시간 순서대로 재생한다. 가상 입찰가를 원래 입찰가로 제한하고, 가상 입찰가가 관측 낙찰가 이상이면 `낙찰가/1000`을 지출한다. 남은 예산보다 비용이 크면 낙찰하지 않는다.
 
 상수 입찰은 `b=s`, 선형 입찰은 `b=s·pCTR/평균 pCTR`, ORTB는 `b=√(c²+c·s·pCTR/평균 pCTR)−c`를 사용한다. 페이싱 버전은 ORTB 입찰에 균등 누적 지출 목표와 실제 누적 지출의 차이로 계산한 제한된 비례 제어 배수를 곱한다.
@@ -94,4 +94,6 @@
 
 ## English Technical Summary
 
-This project compares constant, linear pCTR, ORTB, and paced ORTB bids under one fixed budget. A LightGBM click model is calibrated on a later partition, then the policies are replayed on held-out original iPinYou impression and click logs. Counterfactual bids are capped at the logged bid because prices and outcomes are observed only for logged winning impressions. The win curve is therefore a conditional logged-price CDF, and spend is reported in logged price units.
+This project compares constant, linear pCTR, ORTB, and paced ORTB bids under one fixed budget. A LightGBM click model is calibrated on a later partition, then the policies are replayed on held-out original iPinYou impression and click logs.
+
+Counterfactual bids are capped at the logged bid because prices and outcomes are observed only for logged winning impressions. The win curve is therefore a conditional logged-price CDF, and spend is reported in logged price units.

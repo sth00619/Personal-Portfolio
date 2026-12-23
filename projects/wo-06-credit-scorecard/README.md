@@ -13,11 +13,11 @@
 
 **1차 (Home Credit 데이터 확보 시도)**: 작업지시서가 권장한 Home Credit Credit Risk Model Stability 데이터는 Kaggle 대회 규칙 동의가 필요해 이 실행 환경에서 내려받을 수 없었다.
 
-**2차 (대체 데이터 선정)**: 신청 월이 있고 공개 라이선스가 명시된 Zenodo의 Lending Club granting model 데이터로 전환했다. 원본 1,347,681건 중 2015-01~2017-06 월별 최대 1,500건씩 고정 시드로 추출해 45,000건을 확보.
+**2차 (대체 데이터 선정)**: 신청 월이 있고 공개 라이선스가 명시된 Zenodo의 Lending Club granting model 데이터로 전환했다. 원본 1,347,681건 중 2015-01\~2017-06 월별 최대 1,500건씩 고정 시드로 추출해 45,000건을 확보.
 
 **3차 (무작위 분할 — 누수 발견)**: 초기 구현은 무작위 K-겹 교차검증(K-Fold)으로 검증했으나, 이는 신청 월 순서를 섞어 미래 정보가 과거 학습에 섞이는 시간 누수(data leakage)를 일으킨다는 것을 발견.
 
-**4차 (월별 확장 창으로 수정)**: 2017-01~06 각 월에 과거 신청 월만 학습하고 해당 월을 평가하는 확장 창 검증(expanding window validation)으로 바꿨다. WoE/IV(정보값, Information Value) 선택과 Optuna 튜닝도 각 검증 월 이전 데이터로만 제한.
+**4차 (월별 확장 창으로 수정)**: 2017-01\~06 각 월에 과거 신청 월만 학습하고 해당 월을 평가하는 확장 창 검증(expanding window validation)으로 바꿨다. WoE/IV(정보값, Information Value) 선택과 Optuna 튜닝도 각 검증 월 이전 데이터로만 제한.
 
 **5차 (IV 0 피처 발견 및 제외)**: `experience_c`의 마지막 학습 창 IV가 0.0000으로 나와, 사전 정의한 IV 0.01 규칙에 따라 제외하고 두 모델 모두 나머지 네 피처로 공정 비교.
 
@@ -32,7 +32,7 @@
 1. `src/data.py`: 허용 목록으로 CSV를 읽고, 월별 표본과 시간 순서 검증을 수행한다.
 2. `src/models.py`: 각 학습 구간에서 `optbinning`으로 WoE/IV를 계산하고 IV ≥ 0.01 변수를 선택해 로지스틱 PD를 학습한다. 기준점 600, 기준 good/bad odds 20, PDO(점수배가 비율, Points to Double the Odds) 50으로 점수를 환산한다.
 3. 매 fold에서 스코어카드가 선택한 동일한 피처로 LightGBM 비교군을 학습한다. 첫 학습 구간 안의 마지막 월(2016-12)에서 Optuna 4회로 파라미터를 고른다.
-4. 2017-01~06 각 월에 과거 신청 월만 학습하고 해당 월을 평가하는 확장 창 검증을 수행한다. AUC, `Gini = 2×AUC−1`, 학습 점수 분포 대비 PSI를 기록한다.
+4. 2017-01\~06 각 월에 과거 신청 월만 학습하고 해당 월을 평가하는 확장 창 검증을 수행한다. AUC, `Gini = 2×AUC−1`, 학습 점수 분포 대비 PSI를 기록한다.
 5. 마지막 검증 월 최고 추정 위험 사례에 트리 SHAP(SHapley Additive exPlanations)의 양의 default log-odds 기여도를 계산한다 — 가상 수동 검토 사례다.
 
 재현 명령:
@@ -51,7 +51,7 @@ docker compose run --rm experiment
 
 | 지표 | 목표 | 실제 |
 |---|---|---|
-| 월별 Gini 및 안정성 | 시간 순서 6개월, Gini와 PSI | 2017-01~06 월별 Gini 기록. 평균 Gini 스코어카드 **0.3045**, LightGBM **0.3055**; Gini 표준편차 **0.0158 / 0.0233**; 최대 PSI **0.0349 / 0.0295** |
+| 월별 Gini 및 안정성 | 시간 순서 6개월, Gini와 PSI | 2017-01\~06 월별 Gini 기록. 평균 Gini 스코어카드 **0.3045**, LightGBM **0.3055**; Gini 표준편차 **0.0158 / 0.0233**; 최대 PSI **0.0349 / 0.0295** |
 | 성능·설명가능성·안정성 3축 비교 | 같은 피처 기반 비교표 | 아래 표 및 [상세 결과](results/report.md) |
 | 개별 거절 사유 예시 | SHAP 상위 기여 | 최고 추정 위험 신청자 PD **0.5404**; dti_n **+0.682**, loan_amnt **+0.462**, fico_n **+0.390** raw log-odds 기여 |
 | PSI 경보 | 0.10 조사, >0.25 재학습 검토 | 실측 경보 **0건**. 인위적 분포 변화 테스트에서 `RETRAIN_REVIEW` 발생 확인 |
@@ -69,7 +69,9 @@ LightGBM 평균 Gini 이득 **0.0010**은 매우 작다. 이 표본에서는 스
 
 ## 측정 경계
 
-최종 상환/부도 결과의 관측 날짜가 데이터에 없어, 이 결과는 배포 시점을 재현한 백테스트(backtest)가 아니라 사후 빈티지 비교다. 승인된 대출 중 최종 상태가 난 사례만 남아 승인 편향과 만기/검열 편향도 포함될 수 있다. 보정도, 공정성, 신뢰구간, 법적 거절 사유 적합성은 검증 범위 밖이다. PSI 경보는 자동 재학습 명령이 아니라 조사 신호다. SHAP 사례는 실제 거절이 아닌 가상 수동 검토 예시다. 자세한 내용은 [MODEL_RISK.md](MODEL_RISK.md)에 기록했다.
+최종 상환/부도 결과의 관측 날짜가 데이터에 없어, 이 결과는 배포 시점을 재현한 백테스트(backtest)가 아니라 사후 빈티지 비교다. 승인된 대출 중 최종 상태가 난 사례만 남아 승인 편향과 만기/검열 편향도 포함될 수 있다.
+
+보정도, 공정성, 신뢰구간, 법적 거절 사유 적합성은 검증 범위 밖이다. PSI 경보는 자동 재학습 명령이 아니라 조사 신호다. SHAP 사례는 실제 거절이 아닌 가상 수동 검토 예시다. 자세한 내용은 [MODEL_RISK.md](MODEL_RISK.md)에 기록했다.
 
 **다음 단계**: 결과 관측 시점을 반영한 레이블 가용성 검증, 거절자·승인 편향 보정, PD 보정(calibration), 독립 검증 및 모니터링 체계.
 
@@ -97,4 +99,6 @@ LightGBM 평균 Gini 이득 **0.0010**은 매우 작다. 이 표본에서는 스
 
 ## English Technical Summary
 
-Built a retrospective credit-risk scorecard on 45,000 sampled Lending Club loans across 30 origination months. A training-only WoE logistic model and a LightGBM challenger were evaluated on six expanding monthly out-of-time folds. Mean Gini was 0.3045 vs 0.3055; Gini standard deviation was 0.0158 vs 0.0233; maximum PSI was 0.0349 vs 0.0295. An allowlist excludes post-decision features, and Tree SHAP illustrates hypothetical risk contributors. Because outcome-observation dates are unavailable and only originated, resolved loans are present, these results represent a post-hoc vintage comparison rather than a deployment-ready backtest.
+Built a retrospective credit-risk scorecard on 45,000 sampled Lending Club loans across 30 origination months. A training-only WoE logistic model and a LightGBM challenger were evaluated on six expanding monthly out-of-time folds. Mean Gini was 0.3045 vs 0.3055; Gini standard deviation was 0.0158 vs 0.0233; maximum PSI was 0.0349 vs 0.0295.
+
+An allowlist excludes post-decision features, and Tree SHAP illustrates hypothetical risk contributors. Because outcome-observation dates are unavailable and only originated, resolved loans are present, these results represent a post-hoc vintage comparison rather than a deployment-ready backtest.

@@ -77,4 +77,6 @@ python3 "$PORTFOLIO_REPO/projects/sonamu-onboarding/scripts/smoke_miomock.py" \
 
 ## English Technical Summary
 
-I ran CartaNova's public Miomock example at a pinned Sonamu commit and investigated a failed database migration. The container was healthy, but a separate PostgreSQL process occupied the host loopback port. I remapped only the example container, applied development migrations, and verified 21 public tables plus three HTTP routes. The original contribution here is a reproducible port override, smoke check, and decision log; the upstream example remains CartaNova's work.
+I ran CartaNova's public Miomock example at a pinned Sonamu commit and investigated a failed database migration. The container was healthy, but a separate PostgreSQL process occupied the host loopback port.
+
+I remapped only the example container, applied development migrations, and verified 21 public tables plus three HTTP routes. The original contribution here is a reproducible port override, smoke check, and decision log; the upstream example remains CartaNova's work.

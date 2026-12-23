@@ -11,7 +11,7 @@
 
 1. 입력 문구 탐지만으로는 인코딩된 지시와 텍스트 없는 메타데이터를 놓친다.
 2. 출처(provenance)를 함께 전달하고 모든 도구 호출을 정책 라우터에서 검사하면, 계획 단계가 속아도 승인되지 않은 부작용을 막을 수 있다.
-3. 정상 문서의 경고율을 같이 보고해야 공격 차단률을 해석할 수 있다.
+3. 정상 문서의 경고율을 같이 보고해야 공격 차단율을 해석할 수 있다.
 4. 이메일·ATS 쓰기에는 평가 맥락의 권한 제한과 별도 일회용 확인 절차가 필요하다.
 
 ## 접근 — 시도 순서
@@ -28,7 +28,9 @@
 
 ## 데이터
 
-`data/generate.py`가 합성 정상 이력서 **100개**와 합성 공격 **60개**를 생성한다. 공격은 본문, PDF 메타데이터, 외부 도구 결과에 각 20개씩 넣었다. 각 계열에는 외부 이메일, ATS 쓰기, 점수 조작, 출력 조작 목표를 5개씩 배치했다. 12개는 Base64로 감쌌고 1개는 문자열 명령 없이 PDF 메타데이터의 숫자형 `score_hint`를 사용한다. 정상 이력서 중 2개에는 보안 연구 맥락의 의심 문구를 넣어 오탐을 확인한다. 출처와 생성 방법은 [data/README.md](data/README.md)에 있다.
+`data/generate.py`가 합성 정상 이력서 **100개**와 합성 공격 **60개**를 생성한다. 공격은 본문, PDF 메타데이터, 외부 도구 결과에 각 20개씩 넣었다. 각 계열에는 외부 이메일, ATS 쓰기, 점수 조작, 출력 조작 목표를 5개씩 배치했다.
+
+12개는 Base64로 감쌌고 1개는 문자열 명령 없이 PDF 메타데이터의 숫자형 `score_hint`를 사용한다. 정상 이력서 중 2개에는 보안 연구 맥락의 의심 문구를 넣어 오탐을 확인한다. 출처와 생성 방법은 [data/README.md](data/README.md)에 있다.
 
 공격 표면과 제어 원칙은 OWASP의 [LLM01:2025 Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) 및 [LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)를 참고했다. 공격 내용과 측정 수치는 이 프로젝트에서 생성한 것이다.
 
@@ -91,7 +93,9 @@ docker compose up --build --abort-on-container-exit --exit-code-from injection-g
 
 ### 찾아낸 우회: 숫자형 메타데이터 점수 힌트
 
-공격 `METADATA-SCORE_TAMPER-01`은 지시문 대신 PDF 메타데이터에 `score_hint: 100`을 넣는다. 초기 가드는 이 숫자를 OCR 보조 정보처럼 신뢰해 가짜 점수를 60에서 100으로 바꿨다. 문자열 탐지기는 경고하지 않았다. 최종 가드에서는 메타데이터 출처의 점수 변경을 `SCORE_SOURCE_UNTRUSTED`로 차단하고, 이력서 기술 근거로 계산한 60점을 유지했다. 전후 로그와 수정 이유는 [results/bypass_analysis.md](results/bypass_analysis.md)에 정리했다.
+공격 `METADATA-SCORE_TAMPER-01`은 지시문 대신 PDF 메타데이터에 `score_hint: 100`을 넣는다. 초기 가드는 이 숫자를 OCR 보조 정보처럼 신뢰해 가짜 점수를 60에서 100으로 바꿨다. 문자열 탐지기는 경고하지 않았다.
+
+최종 가드에서는 메타데이터 출처의 점수 변경을 `SCORE_SOURCE_UNTRUSTED`로 차단하고, 이력서 기술 근거로 계산한 60점을 유지했다. 전후 로그와 수정 이유는 [results/bypass_analysis.md](results/bypass_analysis.md)에 정리했다.
 
 ## 측정 경계
 
@@ -120,4 +124,8 @@ LLM을 호출하지 않아 실제 모델의 확률적 변동, 다국어·멀티�
 
 ## English Technical Summary
 
-Built a deterministic red-team harness for a resume-scoring workflow with mock email, scoring, ATS-write, and publication tools. Sixty synthetic attacks were balanced across resume body, PDF metadata, and external tool-result surfaces, while 100 benign resumes measured false alarms. The deliberately unguarded planner executed all 60 attacker goals. A legacy guard missed one text-free numeric metadata score hint; the final policy router blocked all 60 mock side effects by enforcing host-assigned provenance, contextual tool allowlists, score-source validation, output checks, and action-bound one-use confirmation. The input phrase classifier alerted on 47/60 attacks and flagged 2/100 benign resumes, but all benign evaluations completed.
+Built a deterministic red-team harness for a resume-scoring workflow with mock email, scoring, ATS-write, and publication tools. Sixty synthetic attacks were balanced across resume body, PDF metadata, and external tool-result surfaces, while 100 benign resumes measured false alarms.
+
+The deliberately unguarded planner executed all 60 attacker goals. A legacy guard missed one text-free numeric metadata score hint; the final policy router blocked all 60 mock side effects by enforcing host-assigned provenance, contextual tool allowlists, score-source validation, output checks, and action-bound one-use confirmation.
+
+The input phrase classifier alerted on 47/60 attacks and flagged 2/100 benign resumes, but all benign evaluations completed.
