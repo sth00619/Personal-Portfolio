@@ -58,7 +58,7 @@ Personal-Portfolio/
 │   ├── wo-02-hybrid-rag/       # ✅ 하이브리드 RAG
 │   ├── wo-03-semantic-cache/   # ✅ 시맨틱 캐시
 │   └── ...
-└── track-d-sql/           # SQL·DB 학습 기록
+└── track-d-sql/           # SQL·DB 학습 기록 (예정)
 ```
 
 ---

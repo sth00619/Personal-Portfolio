@@ -96,7 +96,8 @@ WO-01~25가 검색·추천·광고·인과추론·조합최적화·예측·분�
 
 ```
 Personal-Portfolio/
-├── CLAUDE.md              # Codex 공통 규칙 + 문서화 지침
+├── AGENTS.md              # Codex가 읽는 진입 파일 (CLAUDE.md로 연결)
+├── CLAUDE.md              # 공통 규칙 + 문서화 지침
 ├── README.md              # 이 파일
 ├── projects/
 │   ├── wo-01-retrieval-eval/   # ✅ 검색 평가 하네스
@@ -129,7 +130,7 @@ Personal-Portfolio/
 │   ├── wo-27-predictive-maintenance/  # ⬜ 설비 예지보전 (예정)
 │   ├── wo-28-job-shop-scheduling/  # ⬜ 생산 스케줄링 (예정)
 │   └── ...
-└── track-d-sql/           # SQL·DB 학습 기록
+└── track-d-sql/           # SQL·DB 학습 기록 (예정)
 ```
 
 ---
